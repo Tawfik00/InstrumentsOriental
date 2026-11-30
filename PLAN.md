@@ -16,14 +16,14 @@ Chaque étape indique l'agent à utiliser (voir `.claude/models.md`) et se termi
 
 ## Étape 0 — Décisions et préalables
 
-Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : **à trancher avant l'étape 4**.
+Ces choix bloquaient la suite du projet (modèle de données, fixtures, textes) : **tranchés le 2026-11-30** dans le `README.md`.
 
-- [ ] Choisir la **famille d'instruments** (remplacer `[VOTRE CHOIX]` dans le `README.md`).
-- [ ] Définir le **public cible**.
-- [ ] Lister les **langues étrangères** de la future traduction (peut attendre l'étape 13).
-- [ ] Reporter ces décisions dans `.claude/MEMORY.md` (section « Décisions »).
+- [x] Choisir la **famille d'instruments** : instruments orientaux (oud, qanûn, ney, derbouka, daf / bendir, riq, duduk).
+- [x] Définir le **public cible** : passionnés de musique et acheteurs d'instruments orientaux d'exception.
+- [x] Lister les **langues étrangères** de la future traduction : anglais, arabe.
+- [x] Reporter ces décisions dans `.claude/MEMORY.md` (section « Décisions », 2026-11-30).
 - [x] Ajouter un `.gitattributes` (fins de ligne LF).
-- [x] Mettre à jour le « Point de reprise » de `.claude/MEMORY.md` (fait le 2026-11-27, branche `feature/03-install-prerequis`).
+- [x] Mettre à jour le « Point de reprise » de `.claude/MEMORY.md` (fait le 2026-11-30, branche `fearture/01-claude-first-tests`).
 
 ## Étape 1 — Stack Docker de dev
 
@@ -61,7 +61,7 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 **Agents :** `architecte` (Opus) → `dev-symfony` → `migrations` → `verificateur`
 
 - [ ] Faire concevoir le schéma par `architecte` (et le documenter dans `docs/architecture/database-schema.md`).
-- [ ] Entités prévues : `User`, `Product` (et éventuellement une catégorie / un type d'instrument, à décider), `Order`, `OrderItem`.
+- [ ] Entités prévues : `User`, `Product` (et éventuellement une catégorie / un type d'instrument, à décider avec `architecte` : par exemple cordes — oud, qanûn ; vents — ney, duduk ; percussions — derbouka, daf / bendir, riq), `Order`, `OrderItem`.
 - [ ] Règles à respecter (CLAUDE.md §4.1) :
   - UUIDv7 pour `Product`, `Order`, `User` ;
   - montants en **centimes (`int`)**, jamais de `float` ;
@@ -74,7 +74,7 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 
 **Agent :** `testeur` (Sonnet) — propriétaire des factories / stories Foundry
 
-- [ ] Factories Foundry pour chaque entité, avec des données réalistes pour la famille d'instruments choisie.
+- [ ] Factories Foundry pour chaque entité, avec des données réalistes d'instruments orientaux (oud, qanûn, ney, derbouka, daf / bendir, riq, duduk), cohérentes avec un public d'acheteurs d'instruments d'exception (gamme et prix).
 - [ ] Story de démo + `doctrine:fixtures:load -n`.
 - [ ] Quelques images de démo dans `public/uploads/products/`.
 
@@ -144,7 +144,7 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 
 ## Plus tard
 
-- [ ] Traduction (Symfony Translation) dans les langues choisies à l'étape 0.
+- [ ] Traduction (Symfony Translation) en anglais et en arabe (décision de l'étape 0) ; l'arabe impose la prise en charge de l'écriture de droite à gauche (attribut `dir="rtl"`, styles adaptés).
 - [ ] Passerelle Stripe en mode test (composant `Webhook`), derrière `PaymentGatewayInterface`.
 - [ ] Expédition simulée (transition `shipped`) et remboursements (`refunded`).
 - [ ] Production.
@@ -157,5 +157,5 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 - **Planifier avant de coder** pour les étapes 4, 8, 9 et 10 : mode plan ou agent `architecte`.
 - **Toujours relire le `git diff`** avant de committer : Claude ne committe jamais.
 - **Toutes les commandes passent par le conteneur** : `docker compose exec php ...`.
-- **Ne pas inventer** ce qui n'est pas décidé (famille d'instruments, public cible) : le noter dans `MEMORY.md` dès que c'est tranché.
+- **Ne pas inventer** ce qui n'est pas décidé (par exemple la catégorisation du catalogue) : le noter dans `MEMORY.md` dès que c'est tranché.
 - **`/code-review`** avant chaque pull request, **`/context`** si une session devient lente.

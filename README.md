@@ -1,6 +1,6 @@
 # TP-WEB2026-Symfony-With-Claude
 
-Création d'un site d'e-commerce sur les instruments de musique de type orientale.
+Création d'un site d'e-commerce sur les instruments de musique orientaux.
 
 ## Projet instruments de musique
 
@@ -23,10 +23,10 @@ Oud, Qanûn,Ney, Derbouka, Daf ou bendir, Riq, Duduk
 
 # E-Commerce Sandbox (Symfony 7.4 LTS)
 
-**Objectif** : Présentation d'une famille d'instruments de musique oriental Ce dépôt contient une plateforme e-commerce factice (sandbox / démonstrateur technique) construite avec **Symfony 7.4 LTS**.
+**Objectif** : Présentation d'une famille d'instruments de musique orientaux. Ce dépôt contient une plateforme e-commerce factice (sandbox / démonstrateur technique) construite avec **Symfony 7.4 LTS**.
 L'objectif est de produire un code de qualité production (architecture propre, typage strict, transactions ACID) tout en simulant les processus externes lourds (paiement, expédition, emails).
 
-**Public cible** : Passionnés de musique et acheteurs d'instruments d'exception oriental liés à ceux-ci. 
+**Public cible** : Passionnés de musique et acheteurs d'instruments orientaux d'exception liés à ceux-ci. 
 
 **Langue du projet** : Ce projet se fait entièrement en français : code (commentaires, messages de validation, noms de commits), documentation, et échanges. Par contre, il sera dans un second temps mis en dans des langues étrangères 
 - anglais
