@@ -13,13 +13,15 @@ L'objectif est de produire un code de qualité production (architecture propre, 
 
 **État actuel du dépôt :** voir « Point de reprise » et « À faire » dans `.claude/MEMORY.md`. Les §2.1, §3, §4 et §5 décrivent la stack et l'architecture **cibles** (le squelette Symfony et `compose.yaml` ne sont pas encore créés) : vérifier l'existence d'un fichier avant de s'y fier et créer les éléments manquants conformément à ce document.
 
+**Cadre :** TP individuel (fork du dépôt de référence). Exigences, périmètre et critères d'évaluation : `Cahier des charges — TP-WEB2026 Symfony With Claude.md`. Feuille de route par étapes (0 à 13, agent conseillé pour chacune) : `PLAN.md`. Une étape = une branche créée par l'humain.
+
 ---
 
 ## 2. Stack Technique & Environnement Docker (Mode Dev)
 En mode développement, **toutes les briques importantes tournent dans des conteneurs Docker isolés** orchestrés via `compose.yaml` (`docker compose`), avec une séparation stricte entre le serveur HTTP et le runtime PHP :
 
 ### 2.1 Services Docker (`compose.yaml`)
-Cinq services : `nginx`, `php` (8.5-fpm), `database` (MariaDB 11.4), `phpmyadmin`, `mailer` (Mailpit). Détail : `compose.yaml` et `docs/devops/docker-setup.md` (à créer).
+Cinq services : `nginx`, `php` (8.5-fpm), `database` (MariaDB 11.4), `phpmyadmin`, `mailer` (Mailpit). Détail : `compose.yaml` et `docs/devops/docker-setup.md` (à créer). Hôte : WSL2 sous Windows 11 — le projet doit rester dans le système de fichiers Linux (`/home/...`), jamais sous `/mnt/c/...` (performances et droits).
 
 ### 2.2 Stack Applicative
 - **Langage :** PHP 8.5+ (`declare(strict_types=1);` obligatoire en haut de chaque fichier PHP).
@@ -74,6 +76,12 @@ Toutes les commandes CLI (Composer, Symfony Console, PHPUnit) doivent être exé
   3. *Simuler Abandon* (transition vers `cancelled`).
 - **Architecture Extensible :** Isoler la logique derrière une interface `PaymentGatewayInterface` pour permettre de basculer facilement vers Stripe Test Mode (via le composant `Webhook` de Symfony) sans toucher aux contrôleurs.
 
+### 4.5 Sécurité (exigences du cahier des charges)
+- Mots de passe hachés, CSRF sur tous les formulaires, contrôle d'accès par rôle (`ROLE_USER` / `ROLE_ADMIN`) ; back-office EasyAdmin réservé à `ROLE_ADMIN`.
+- Uploads d'images contrôlés (type MIME, taille, nom de fichier généré).
+- UUID dans les URL publiques, jamais d'identifiant séquentiel.
+- Audit `auditeur-securite` obligatoire après l'authentification, après le paiement et avant la préproduction.
+
 ---
 
 ## 5. Conventions de Code & Bonnes Pratiques Symfony 7.4 / PHP 8.5+
@@ -101,7 +109,7 @@ Claude ne peut pas faire de commits lui-même, ni créer de branche, ni pousser.
 - **Nom du fichier :** `YYYY-MM-DD_HH-MM_Description-courte.md`.
 - **Date et branche obtenues par commande au moment d'écrire** : `date +%Y-%m-%d_%H-%M` et `git branch --show-current` (jamais déduites ni reprises d'une fiche précédente).
 - **Avant de créer le fichier :** lister `documentation-dev/`. L'horodatage sert d'ordre chronologique (aucune numérotation) ; si une fiche porte déjà le même horodatage, y regrouper les actions plutôt que d'en créer une seconde.
-- **Contenu :** suivre le modèle `documentation-dev/_modele.md` — date, branche, agents intervenus dans l'ordre (dont la session principale, avec le modèle réellement utilisé) avec niveau et résultat, échecs et reprises, fichier(s) avec statut, résumé, raison, vérification (verdict de `verificateur` ou « sans objet »), message de commit proposé.
+- **Contenu :** suivre le modèle `documentation-dev/_modele.md` — date, branche, agents intervenus dans l'ordre (dont la session principale, avec le modèle réellement utilisé) avec niveau et résultat, échecs et reprises, fichier(s) avec statut, résumé, raison, vérification (verdict de `verificateur` ou « sans objet »), mémoire (sections de `.claude/MEMORY.md` touchées ou « inchangé »), message de commit proposé au format `<type>: <description courte en français>`.
 
 
 ---
