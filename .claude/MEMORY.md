@@ -32,6 +32,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Modèle : `Product` avec `stock`, `isActive` (retrait sans suppression), `updatedAt` (exigé par Vich) ; `Order.totalInCents` stocké, recalculé par `Order::addItem()` ; `OrderItem` `readOnly`, snapshot + lien `product` `SET NULL` ; `orders.user_id` obligatoire `RESTRICT` — `docs/architecture/database-schema.md` (2026-12-02).
 - Commande : `user` obligatoire (pas de commande invité) et pas d'adresse de livraison ni de frais de port pour l'instant — choix humain (2026-12-02).
 - Données de démo : commandes de démo uniquement au statut `cart` tant que le workflow `order_process` n'est pas configuré ; images sources versionnées dans `fixtures/images/` (2026-12-02).
+- Photos de démo : vraies photos libres de Wikimedia Commons (CC0 / CC BY-SA) au format 1200x900, sources et licences dans `fixtures/images/CREDITS.md` ; garder les mêmes noms de fichiers pour en changer (2026-12-02).
 
 ## Points ouverts
 
@@ -43,3 +44,4 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Catalogue : image de repli `assets/images/placeholder.svg` non vérifiée de bout en bout (aucun produit sans image en démo) ; `console.log` d'origine dans `assets/app.js` à retirer.
 - Nommage des branches : éviter accents et tiret long (`feature/05—Données-de-démo`) — préférer `feature/NN-nom-simple`.
 - Schéma : noms et descriptions de produits monolingues (traduction EN / AR à prévoir).
+- Crédits photos : les licences CC BY-SA demandent de citer auteur et licence là où les images sont diffusées — prévoir une page « Crédits » (ou un lien en pied de page) reprenant `fixtures/images/CREDITS.md` avant la préproduction.
