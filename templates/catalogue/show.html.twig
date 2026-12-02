@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ product.name }} · Instruments Oriental{% endblock %}
+
+{% block body %}
+    <p class="breadcrumb">
+        <a href="{{ path('app_catalogue') }}">Catalogue</a> /
+        <a href="{{ path('app_catalogue_category', {slug: product.category.slug}) }}">{{ product.category.name }}</a>
+    </p>
+
+    <article class="product">
+        <div class="product__media">
+            {% if product.imageFilename %}
+                <img src="{{ product.imageFilename|imagine_filter('product_detail') }}" alt="{{ product.name }}" width="800" height="600">
+            {% else %}
+                <img src="{{ asset('images/placeholder.svg') }}" alt="Image à venir" width="800" height="600">
+            {% endif %}
+        </div>
+        <div class="product__info">
+            <p class="card__category">{{ product.category.name }}</p>
+            <h1>{{ product.name }}</h1>
+            <p class="product__price">{{ product.priceInCents|price }}</p>
+            {% if product.stock > 0 %}
+                <p class="badge badge--ok">En stock</p>
+            {% else %}
+                <p class="badge badge--out">Rupture de stock</p>
+            {% endif %}
+            <div class="product__description">{{ product.description|nl2br }}</div>
+            {# Étape suivante : bouton d'ajout au panier (AddToCartButtonComponent). #}
+        </div>
+    </article>
+{% endblock %}

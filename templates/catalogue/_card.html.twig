@@ -1,0 +1,19 @@
+<article class="card">
+    <a class="card__media" href="{{ path('app_product_show', {id: product.id}) }}">
+        {% if product.imageFilename %}
+            <img src="{{ product.imageFilename|imagine_filter('product_thumb') }}" alt="{{ product.name }}" width="400" height="300" loading="lazy">
+        {% else %}
+            <img src="{{ asset('images/placeholder.svg') }}" alt="Image à venir" width="400" height="300" loading="lazy">
+        {% endif %}
+    </a>
+    <div class="card__body">
+        <p class="card__category">{{ product.category.name }}</p>
+        <h2 class="card__title"><a href="{{ path('app_product_show', {id: product.id}) }}">{{ product.name }}</a></h2>
+        <p class="card__price">{{ product.priceInCents|price }}</p>
+        {% if product.stock > 0 %}
+            <p class="badge badge--ok">En stock</p>
+        {% else %}
+            <p class="badge badge--out">Rupture de stock</p>
+        {% endif %}
+    </div>
+</article>

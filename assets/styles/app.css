@@ -1,3 +1,107 @@
+/* Instruments Oriental : feuille de style sobre.
+   Propriétés logiques (margin-inline, padding-block, inset-inline...) pour un futur passage en RTL. */
+:root {
+    --bg: #faf7f2;
+    --surface: #ffffff;
+    --text: #2b2420;
+    --muted: #7a6d62;
+    --accent: #8c5a2b;
+    --accent-dark: #6b4220;
+    --border: #e6ddd0;
+    --ok: #2f6b3f;
+    --out: #9b2c2c;
+    --radius: 8px;
+    --font-text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-title: Georgia, "Times New Roman", serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
 body {
-    background-color: skyblue;
+    margin: 0;
+    min-block-size: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-text);
+    line-height: 1.6;
+}
+
+main { flex: 1; padding-block: 2rem; }
+img { max-inline-size: 100%; block-size: auto; display: block; }
+a { color: var(--accent); }
+a:hover { color: var(--accent-dark); }
+h1, h2 { font-family: var(--font-title); font-weight: 600; line-height: 1.25; }
+h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin-block: 0 1rem; }
+
+.container { inline-size: min(100% - 2rem, 1100px); margin-inline: auto; }
+.muted { color: var(--muted); }
+.lead { color: var(--muted); margin-block-start: 0; }
+
+/* En-tête */
+.site-header { background: var(--surface); border-block-end: 1px solid var(--border); }
+.site-header__inner {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: .75rem 2rem; padding-block: 1rem;
+}
+.brand { font-family: var(--font-title); font-size: 1.5rem; text-decoration: none; color: var(--text); }
+.brand span { color: var(--accent); }
+.main-nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+.main-nav a { text-decoration: none; color: var(--text); padding-block: .25rem; border-block-end: 2px solid transparent; }
+.main-nav a:hover { border-block-end-color: var(--accent); }
+
+/* Pied de page */
+.site-footer { background: var(--text); color: #e8dfd3; padding-block: 1.5rem; font-size: .9rem; }
+.site-footer p { margin: 0; }
+.site-footer .muted { color: #b3a698; }
+
+/* Accueil */
+.hero {
+    text-align: center; padding-block: 3rem; margin-block-end: 2rem;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding-inline: 1.5rem;
+}
+.hero p { color: var(--muted); max-inline-size: 40rem; margin-inline: auto; }
+.section-title { margin-block: 2rem 1rem; }
+.button {
+    display: inline-block; background: var(--accent); color: #fff; text-decoration: none;
+    padding: .65rem 1.4rem; border-radius: var(--radius);
+}
+.button:hover { background: var(--accent-dark); color: #fff; }
+
+/* Filtres et pagination */
+.filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem 1.5rem; }
+.filters a {
+    padding: .3rem .9rem; border: 1px solid var(--border); border-radius: 999px;
+    text-decoration: none; background: var(--surface);
+}
+.filters a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pagination { display: flex; justify-content: center; align-items: center; gap: 1.5rem; margin-block-start: 2rem; }
+
+/* Grille de cartes */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.5rem; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+.card__media img { inline-size: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.card__body { padding: 1rem; display: flex; flex-direction: column; gap: .35rem; }
+.card__category { margin: 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.card__title { margin: 0; font-size: 1.15rem; }
+.card__title a { color: var(--text); text-decoration: none; }
+.card__title a:hover { color: var(--accent); }
+.card__price { margin: 0; font-weight: 600; color: var(--accent-dark); }
+
+.badge { margin: 0; align-self: flex-start; font-size: .8rem; padding: .1rem .6rem; border-radius: 999px; border: 1px solid currentColor; }
+.badge--ok { color: var(--ok); }
+.badge--out { color: var(--out); }
+
+/* Détail produit */
+.breadcrumb { color: var(--muted); font-size: .9rem; margin-block-start: 0; }
+.product { display: grid; grid-template-columns: 1fr; gap: 2rem; }
+.product__media img { inline-size: 100%; border-radius: var(--radius); border: 1px solid var(--border); }
+.product__info { display: flex; flex-direction: column; gap: .75rem; }
+.product__price { font-size: 1.8rem; font-weight: 600; color: var(--accent-dark); margin: 0; }
+.product__description { margin-block-start: .5rem; }
+
+@media (min-width: 760px) {
+    .product { grid-template-columns: 1.2fr 1fr; align-items: start; }
 }

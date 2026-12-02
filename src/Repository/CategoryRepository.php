@@ -17,4 +17,14 @@ class CategoryRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Category::class);
     }
+
+    /**
+     * Catégories dans l'ordre d'affichage (navigation).
+     *
+     * @return list<Category>
+     */
+    public function findOrdered(): array
+    {
+        return $this->findBy([], ['position' => 'ASC', 'name' => 'ASC']);
+    }
 }
