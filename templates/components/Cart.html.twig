@@ -1,0 +1,57 @@
+{% set summary = this.summary %}
+<div {{ attributes }}>
+    {% if message %}
+        <p class="alert alert--error" role="status">{{ message }}</p>
+    {% endif %}
+    {% for notice in summary.notices %}
+        <p class="alert" role="status">{{ notice }}</p>
+    {% endfor %}
+
+    {% if summary.empty %}
+        <p>Votre panier est vide.</p>
+        <p><a class="button" href="{{ path('app_catalogue') }}">Découvrir le catalogue</a></p>
+    {% else %}
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th scope="col">Article</th>
+                    <th scope="col">Prix unitaire</th>
+                    <th scope="col">Quantité</th>
+                    <th scope="col">Sous-total</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for line in summary.lines %}
+                    <tr>
+                        <td class="cart-table__product">
+                            {% if line.product.imageFilename %}
+                                <img src="{{ line.product.imageFilename|imagine_filter('product_thumb') }}" alt="" width="80" height="60" loading="lazy">
+                            {% else %}
+                                <img src="{{ asset('images/placeholder.svg') }}" alt="" width="80" height="60" loading="lazy">
+                            {% endif %}
+                            <a href="{{ path('app_product_show', {id: line.productId}) }}">{{ line.product.name }}</a>
+                        </td>
+                        <td>{{ line.unitPriceInCents|price }}</td>
+                        <td class="cart-table__qty">
+                            <button type="button" class="button button--small" aria-label="Diminuer la quantité de {{ line.product.name }}" {{ live_action('decrement', {productId: line.productId}) }}>−</button>
+                            <span>{{ line.quantity }}</span>
+                            <button type="button" class="button button--small" aria-label="Augmenter la quantité de {{ line.product.name }}" {{ live_action('increment', {productId: line.productId}) }} {{ line.quantity >= line.maxQuantity ? 'disabled' }}>+</button>
+                        </td>
+                        <td>{{ line.subtotalInCents|price }}</td>
+                        <td>
+                            <button type="button" class="button button--small button--ghost" aria-label="Retirer {{ line.product.name }} du panier" {{ live_action('remove', {productId: line.productId}) }}>Retirer</button>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <p class="cart-total">Total : <strong>{{ summary.totalInCents|price }}</strong></p>
+        <p class="cart-actions">
+            <button type="button" class="button button--ghost" {{ live_action('clear') }}>Vider le panier</button>
+            {# Étape 9 : lien vers le checkout. #}
+            <button type="button" class="button" disabled>Commander (bientôt disponible)</button>
+        </p>
+    {% endif %}
+</div>

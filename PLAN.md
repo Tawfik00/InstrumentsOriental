@@ -103,9 +103,10 @@ Ces choix bloquaient la suite du projet (modèle de données, fixtures, textes) 
 
 **Agents :** `architecte` (si besoin) → `dev-symfony` → `testeur`
 
-- [ ] `App\Service\CartService` (session, paires `[productUuid => quantity]`).
-- [ ] `AddToCartButtonComponent` et `CartLiveComponent` (`#[AsLiveComponent]`), **aucun `fetch()` manuel**.
-- [ ] Tests unitaires du `CartService`.
+- [x] `App\Service\CartService` (session, paires `[productUuid => quantity]`).
+- [x] `AddToCartButtonComponent` et `CartLiveComponent` (`#[AsLiveComponent]`), **aucun `fetch()` manuel**.
+- [x] Tests unitaires du `CartService`.
+- Vérifié le 2026-12-02 : ADR 0004 ; `CartService` en session (`[uuid => quantité]`, prix relus en base, plafonds 10 / stock et 50 lignes) ; composants Live `AddToCartButton`, `Cart` (`/panier`), `CartCounter` via `emit('cart:updated')` ; 36 tests unitaires OK. Tests de composants reportés (base `app_test`).
 
 ## Étape 9 — Commande et workflow `order_process`
 

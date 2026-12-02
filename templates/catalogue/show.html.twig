@@ -26,7 +26,7 @@
                 <p class="badge badge--out">Rupture de stock</p>
             {% endif %}
             <div class="product__description">{{ product.description|nl2br }}</div>
-            {# Étape suivante : bouton d'ajout au panier (AddToCartButtonComponent). #}
+            <twig:AddToCartButton :product="product" :showQuantity="true" />
         </div>
     </article>
 {% endblock %}

@@ -1,0 +1,15 @@
+<div {{ attributes.defaults({class: 'add-to-cart'}) }}>
+    {% if this.available %}
+        {% if showQuantity %}
+            <label class="add-to-cart__qty">Quantité
+                <input type="number" min="1" max="{{ this.maxQuantity }}" data-model="quantity" value="{{ quantity }}">
+            </label>
+        {% endif %}
+        <button type="button" class="button" {{ live_action('add') }} data-loading="attr(disabled)">Ajouter au panier</button>
+    {% else %}
+        <button type="button" class="button" disabled>Rupture de stock</button>
+    {% endif %}
+    {% if message %}
+        <p class="add-to-cart__message{{ error ? ' add-to-cart__message--error' }}" role="status" aria-live="polite">{{ message }}</p>
+    {% endif %}
+</div>
