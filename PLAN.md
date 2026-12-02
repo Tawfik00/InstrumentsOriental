@@ -50,49 +50,54 @@ Ces choix bloquaient la suite du projet (modèle de données, fixtures, textes) 
 
 **Agent :** `dev-symfony` (Sonnet)
 
-- [ ] `vich/uploader-bundle`, `liip/imagine-bundle`
-- [ ] `easycorp/easyadmin-bundle` (v5)
-- [ ] `symfony/ux-twig-component`, `symfony/ux-live-component`, `symfony/ux-turbo`
-- [ ] `symfony/workflow`
-- [ ] En `--dev` : `doctrine/doctrine-fixtures-bundle`, `zenstruck/foundry`
-- [ ] Lints : `lint:container`, `lint:twig`, `lint:yaml` (via `verificateur`).
+- [x] `vich/uploader-bundle`, `liip/imagine-bundle`
+- [x] `easycorp/easyadmin-bundle` (v5)
+- [x] `symfony/ux-twig-component`, `symfony/ux-live-component`, `symfony/ux-turbo`
+- [x] `symfony/workflow`
+- [x] En `--dev` : `doctrine/doctrine-fixtures-bundle`, `zenstruck/foundry`
+- [x] Lints : `lint:container`, `lint:twig`, `lint:yaml` (via `verificateur`).
+- Vérifié le 2026-12-02 : Vich 3.0, Liip 2.19, EasyAdmin 5.10, UX Twig / Live / Turbo 3.8, Workflow 7.4 ; fixtures-bundle 4.3 et Foundry 2.17 en `require-dev` ; lints OK.
 
 ## Étape 4 — Modèle de données
 
 **Agents :** `architecte` (Opus) → `dev-symfony` → `migrations` → `verificateur`
 
-- [ ] Faire concevoir le schéma par `architecte` (et le documenter dans `docs/architecture/database-schema.md`).
-- [ ] Entités prévues : `User`, `Product` (et éventuellement une catégorie / un type d'instrument, à décider avec `architecte` : par exemple cordes — oud, qanûn ; vents — ney, duduk ; percussions — derbouka, daf / bendir, riq), `Order`, `OrderItem`.
-- [ ] Règles à respecter (CLAUDE.md §4.1) :
+- [x] Faire concevoir le schéma par `architecte` (et le documenter dans `docs/architecture/database-schema.md`).
+- [x] Entités prévues : `User`, `Product` (et éventuellement une catégorie / un type d'instrument, à décider avec `architecte` : par exemple cordes — oud, qanûn ; vents — ney, duduk ; percussions — derbouka, daf / bendir, riq), `Order`, `OrderItem`.
+- [x] Règles à respecter (CLAUDE.md §4.1) :
   - UUIDv7 pour `Product`, `Order`, `User` ;
   - montants en **centimes (`int`)**, jamais de `float` ;
   - `imageFilename` en `VARCHAR(255)`, jamais de BLOB ;
   - `OrderItem` = snapshot immuable (`productName`, `productImage`, `unitPriceInCents`).
-- [ ] Enum `App\Enum\OrderStatus` (BackedEnum).
-- [ ] Migrations uniquement (`make:migration` + `doctrine:migrations:migrate`), jamais de `schema:update --force`.
+- [x] Enum `App\Enum\OrderStatus` (BackedEnum).
+- [x] Migrations uniquement (`make:migration` + `doctrine:migrations:migrate`), jamais de `schema:update --force`.
+- Vérifié le 2026-12-02 : entités `User`, `Category` (choix humain, ADR 0002), `Product`, `Order`, `OrderItem` en UUIDv7 ; montants en centimes `int` ; `OrderItem` snapshot `readOnly` ; enum `OrderStatus` ; migration `Version20261202103518` appliquée, `schema:validate` OK ; ADR 0001 à 0003.
 
 ## Étape 5 — Données de démo
 
 **Agent :** `testeur` (Sonnet) — propriétaire des factories / stories Foundry
 
-- [ ] Factories Foundry pour chaque entité, avec des données réalistes d'instruments orientaux (oud, qanûn, ney, derbouka, daf / bendir, riq, duduk), cohérentes avec un public d'acheteurs d'instruments d'exception (gamme et prix).
-- [ ] Story de démo + `doctrine:fixtures:load -n`.
-- [ ] Quelques images de démo dans `public/uploads/products/`.
+- [x] Factories Foundry pour chaque entité, avec des données réalistes d'instruments orientaux (oud, qanûn, ney, derbouka, daf / bendir, riq, duduk), cohérentes avec un public d'acheteurs d'instruments d'exception (gamme et prix).
+- [x] Story de démo + `doctrine:fixtures:load -n`.
+- [x] Quelques images de démo dans `public/uploads/products/`.
+- Vérifié le 2026-12-02 : 5 factories dans `src/Factory/`, `AppStory` (3 catégories, 12 produits, 4 utilisateurs, 4 paniers en `cart`), chargement rejouable ; images sources versionnées dans `fixtures/images/` (vraies photos libres de Wikimedia Commons, crédits dans `fixtures/images/CREDITS.md`) et copiées dans `public/uploads/products/`.
 
 ## Étape 6 — Catalogue (front public)
 
 **Agent :** `dev-symfony` (Sonnet)
 
-- [ ] Layout Twig de base (AssetMapper, zéro Node.js).
-- [ ] Liste des produits, page détail (URL avec UUID), miniatures LiipImagine.
-- [ ] Contrôleurs maigres : la logique va dans des services / repositories.
+- [x] Layout Twig de base (AssetMapper, zéro Node.js).
+- [x] Liste des produits, page détail (URL avec UUID), miniatures LiipImagine.
+- [x] Contrôleurs maigres : la logique va dans des services / repositories.
+- Vérifié le 2026-12-02 : routes `/`, `/catalogue` (paginé), `/catalogue/{slug}`, `/produit/{uuid}` (404 si inactif) ; filtre Twig `price` ; LiipImagine `product_thumb` / `product_detail` ; aucune requête Doctrine dans les contrôleurs. Reste : aucun test automatisé (prévu aux étapes 8 à 12).
 
 ## Étape 7 — Authentification
 
 **Agents :** `dev-symfony` → `auditeur-securite` (Opus)
 
-- [ ] Inscription, connexion, déconnexion, rôles `ROLE_USER` / `ROLE_ADMIN`.
-- [ ] Protection CSRF, hachage des mots de passe, contrôle d'accès.
+- [x] Inscription, connexion, déconnexion, rôles `ROLE_USER` / `ROLE_ADMIN`.
+- [x] Protection CSRF, hachage des mots de passe, contrôle d'accès.
+- Vérifié le 2026-12-02 : `/connexion`, `/deconnexion` (POST + CSRF), `/inscription`, `/compte`, `role_hierarchy`, throttling ; audit `auditeur-securite` fait (0 critique / 0 haute), corrections appliquées (limiteur d'inscription, temps constant à la connexion, en-têtes HTTP nginx). Le 403 sur `/admin` sera démontrable à l'étape 11.
 
 ## Étape 8 — Panier (Symfony UX Live)
 

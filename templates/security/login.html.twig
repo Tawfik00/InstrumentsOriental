@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion : Instruments Oriental{% endblock %}
+
+{% block body %}
+    <section class="form-page">
+        <h1>Connexion</h1>
+
+        {% if error %}
+            <p class="alert alert--error" role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</p>
+        {% endif %}
+
+        <form method="post" class="form">
+            <div class="form__row">
+                <label for="username">Adresse e-mail</label>
+                <input type="email" id="username" name="_username" value="{{ last_username }}" autocomplete="email" required autofocus>
+            </div>
+            <div class="form__row">
+                <label for="password">Mot de passe</label>
+                <input type="password" id="password" name="_password" autocomplete="current-password" required>
+            </div>
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+            <button class="button" type="submit">Se connecter</button>
+        </form>
+
+        <p class="muted">Pas encore de compte ? <a href="{{ path('app_register') }}">Inscrivez-vous</a>.</p>
+    </section>
+{% endblock %}

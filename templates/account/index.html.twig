@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon compte : Instruments Oriental{% endblock %}
+
+{% block body %}
+    <h1>Mon compte</h1>
+
+    <dl class="account-details">
+        <dt>Nom</dt>
+        <dd>{{ app.user.firstName }} {{ app.user.lastName }}</dd>
+        <dt>Adresse e-mail</dt>
+        <dd>{{ app.user.email }}</dd>
+    </dl>
+
+    <h2>Mes commandes</h2>
+    <p class="muted">L'historique de vos commandes sera bientôt disponible.</p>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription : Instruments Oriental{% endblock %}
+
+{% block body %}
+    <section class="form-page">
+        <h1>Créer un compte</h1>
+
+        {{ form_start(form, {attr: {class: 'form', novalidate: 'novalidate'}}) }}
+            {{ form_widget(form) }}
+            <button class="button" type="submit">S'inscrire</button>
+        {{ form_end(form) }}
+
+        <p class="muted">Déjà inscrit ? <a href="{{ path('app_login') }}">Connectez-vous</a>.</p>
+    </section>
+{% endblock %}
