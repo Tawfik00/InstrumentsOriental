@@ -4,13 +4,15 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-02** — Branche `fearture/03-install-dev-symfony`. Étape 2 de `PLAN.md` vérifiée et close : squelette Symfony 7.4.25 `--webapp` (PHP 8.5.13, `declare(strict_types=1)` dans `src/Kernel.php`, `public/index.php`, `bin/console`), `extra.symfony.docker: false`, `compose.yaml` intact. `.env` : `DATABASE_URL` (MariaDB 11.4.14, connexion OK) et `MAILER_DSN=smtp://mailer:1025` ; `APP_SECRET` de dev dans `.env.dev`. Page d'accueil Symfony servie via Nginx → php-fpm sur :8000. Linters OK, aucun test. Prochaine étape : étape 3 (installation des bundles).
+- **2026-12-02 11:48** — Branche `feature/04-install-bundles`. Étape 5 de `PLAN.md` vérifiée et close : factories Foundry (`src/Factory/`), `AppStory` (3 catégories, 12 produits, 4 utilisateurs, 4 paniers en `cart`), images sources dans `fixtures/images/` copiées vers `public/uploads/products/` au chargement. Comptes de démo : `admin@instruments-oriental.test` (ROLE_ADMIN), `client@instruments-oriental.test` (ROLE_USER), mot de passe `password`. Rechargement : `doctrine:fixtures:load -n`. Aucun test PHPUnit encore. Prochaine étape : étape 6 (catalogue, front public) — agent `dev-symfony`.
 
 ## À faire
 
 - [x] Créer la stack Docker de dev (`compose.yaml` : `nginx`, `php` 8.5-fpm, `database` MariaDB 11.4, `phpmyadmin`, `mailer` Mailpit) — agent `devops` (2026-11-30)
 - [x] Générer le squelette Symfony 7.4 LTS `--webapp` — agent `dev-symfony` (vérifié 2026-12-02)
-- [ ] Installer les bundles de la stack (Vich, Liip, EasyAdmin 5, Symfony UX, fixtures + Foundry)
+- [x] Installer les bundles de la stack (Vich, Liip, EasyAdmin 5, Symfony UX, Workflow, fixtures + Foundry) — agent `dev-symfony` (vérifié 2026-12-02)
+- [x] Concevoir et créer le modèle de données (entités, enum, migration initiale) — `architecte` → `dev-symfony` → `migrations` (vérifié 2026-12-02)
+- [x] Données de démo (factories + story Foundry, images) — agent `testeur` (vérifié 2026-12-02)
 - [ ] Rédiger `docs/devops/docker-setup.md` et `docs/architecture/overview.md` — agent `redacteur-docs`
 - [ ] Mettre en place la CI GitHub Actions (préproduction)
 
@@ -23,11 +25,18 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Public cible : passionnés de musique et acheteurs d'instruments orientaux d'exception (source : `README.md`, 2026-11-30).
 - Langues de la future traduction : anglais et arabe (source : `README.md`, 2026-11-30).
 - Stack Docker : variables de `compose.yaml` préfixées `DOCKER_` (`DOCKER_UID`, `DOCKER_GID`, `DOCKER_DB_NAME`, `DOCKER_DB_USER`, `DOCKER_DB_PASSWORD`, `DOCKER_DB_ROOT_PASSWORD`), avec valeurs de dev par défaut, pour ne pas entrer en conflit avec le `.env` de Symfony ; conteneur `php` exécuté en utilisateur non root aligné sur l'UID WSL ; opcache intégré au cœur de PHP 8.5 (pas de `docker-php-ext-install opcache`) (2026-11-30).
+- Identifiants : UUIDv7 (type Doctrine `uuid`, `BINARY(16)` sur MariaDB) sur **toutes** les entités, générés au constructeur ; tables au pluriel (`users`, `categories`, `products`, `orders`, `order_items`) — ADR 0001 (2026-12-02).
+- Catégorisation : entité `Category` (name et slug uniques, position) éditable dans EasyAdmin, `Product` → ManyToOne obligatoire, `onDelete RESTRICT` ; démo Cordes / Vents / Percussions — choix humain, détails ADR 0002 (2026-12-02).
+- Statut de commande : `Order::$status` typé `OrderStatus` (`VARCHAR(20)`, `enumType`), marking store `method` / `property: status` (supporté nativement en 7.4) ; `setStatus()` public `@internal`, réservé au workflow — ADR 0003 (2026-12-02).
+- Modèle : `Product` avec `stock`, `isActive` (retrait sans suppression), `updatedAt` (exigé par Vich) ; `Order.totalInCents` stocké, recalculé par `Order::addItem()` ; `OrderItem` `readOnly`, snapshot + lien `product` `SET NULL` ; `orders.user_id` obligatoire `RESTRICT` — `docs/architecture/database-schema.md` (2026-12-02).
+- Commande : `user` obligatoire (pas de commande invité) et pas d'adresse de livraison ni de frais de port pour l'instant — choix humain (2026-12-02).
+- Données de démo : commandes de démo uniquement au statut `cart` tant que le workflow `order_process` n'est pas configuré ; images sources versionnées dans `fixtures/images/` (2026-12-02).
 
 ## Points ouverts
 
-- Catégorisation du catalogue (entité catégorie / type d'instrument : cordes, vents, percussions ?) : **à décider** à l'étape 4 (agent `architecte`) — ne pas inventer.
 - Traduction en arabe : écriture de droite à gauche (RTL) à prévoir dans les gabarits Twig et la feuille de style le moment venu (étape « Plus tard » de `PLAN.md`).
 - `README.md` : la ligne `[VOTRE CHOIX]` subsiste sous la liste des instruments (à retirer par l'humain).
-- Base de test `app_test` : l'utilisateur `app` n'a des droits que sur `app` — accorder les droits ou passer par `.env.test.local` (à trancher à l'étape des tests).
+- Base de test `app_test` : l'utilisateur `app` n'a des droits que sur `app` — accorder les droits ou passer par `.env.test.local` (à trancher à l'étape des tests). `OrderItemFactory` non exercée par la story : à couvrir dans les premiers tests.
 - Port 3306 publié sur l'hôte et image `axllent/mailpit:latest` non épinglée : à confirmer ou resserrer.
+- Branches numérotées avec un cran d'avance sur `PLAN.md` (`feature/04-install-bundles` = étape 3) : se fier au numéro d'étape du plan.
+- Schéma : noms et descriptions de produits monolingues (traduction EN / AR à prévoir).
