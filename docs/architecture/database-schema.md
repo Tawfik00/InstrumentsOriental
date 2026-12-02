@@ -6,6 +6,7 @@ Décisions associées :
 - [ADR 0001 — Identifiants UUIDv7 pour toutes les entités](decisions/0001-identifiants-uuidv7.md)
 - [ADR 0002 — Catégorisation du catalogue par une entité `Category`](decisions/0002-entite-category.md)
 - [ADR 0003 — Statut de commande : enum `OrderStatus` et marking store du workflow](decisions/0003-statut-commande-marking-store.md)
+- [ADR 0004 — Panier actif en session, distinct de l'entité `Order`](decisions/0004-panier-en-session.md) (aucun impact sur le schéma)
 
 ## Règles transverses
 

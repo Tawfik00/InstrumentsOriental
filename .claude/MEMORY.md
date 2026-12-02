@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-02 13:32** — Branche `feature/07-authentification`. Étape 7 de `PLAN.md` vérifiée et close, audit `auditeur-securite` fait (0 critique / 0 haute ; M1, B1, B2, B4, B5 corrigés ; B3 accepté) : `/connexion`, `/deconnexion` (POST + CSRF), `/inscription` (DTO, limiteur 5/h/IP, connexion auto), `/compte` ; en-têtes de sécurité nginx. Aucun test PHPUnit encore. Prochaine étape : étape 8 de `PLAN.md` (panier, Symfony UX Live).
+- **2026-12-02 14:27** — Branche `feature/08-panier`. Étape 8 de `PLAN.md` vérifiée et close (ADR 0004) : `CartService` (session `app_cart`), composants Live `AddToCartButton`, `Cart` (`/panier`), `CartCounter` (événement `cart:updated`) ; premiers tests unitaires (36 tests, 80 assertions). Compteur sans rechargement à confirmer dans un navigateur par l'humain. Prochaine étape : étape 9 de `PLAN.md` (commande et workflow `order_process`) — `architecte` d'abord.
 
 ## À faire
 
@@ -15,6 +15,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - [x] Données de démo (factories + story Foundry, images) — agent `testeur` (vérifié 2026-12-02)
 - [x] Catalogue public (layout, liste, détail, miniatures) — agent `dev-symfony` (vérifié 2026-12-02)
 - [x] Authentification + audit de sécurité — `dev-symfony` → `auditeur-securite` → `dev-symfony` / `devops` (vérifié 2026-12-02)
+- [x] Panier en session + composants Live + premiers tests — `architecte` → `dev-symfony` → `testeur` (vérifié 2026-12-02)
 - [ ] Rédiger `docs/devops/docker-setup.md` et `docs/architecture/overview.md` — agent `redacteur-docs`
 - [ ] Mettre en place la CI GitHub Actions (préproduction)
 
@@ -36,12 +37,13 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Photos de démo : vraies photos libres de Wikimedia Commons (CC0 / CC BY-SA) au format 1200x900, sources et licences dans `fixtures/images/CREDITS.md` ; garder les mêmes noms de fichiers pour en changer (2026-12-02).
 - Authentification : `form_login` + CSRF stateless (contrôle d'Origin), déconnexion en POST avec CSRF, inscription via DTO `RegistrationData` et service `UserRegistration`, connexion automatique après inscription, pas de remember_me ni de vérification d'e-mail ; `default_locale: fr` ; limiteur d'inscription 5/h/IP ; `LoginTimingSubscriber` contre l'oracle temporel (2026-12-02).
 - Risque accepté (audit étape 7, B3) : le throttling de connexion compte aussi les POST rejetés pour CSRF, donc une page tierce peut verrouiller un compte 15 min depuis l'IP de la victime — impact faible (2026-12-02).
+- Panier : en session uniquement (clé `app_cart`, `[uuid RFC 4122 => int]`), accès anonyme, prix relus en base, quantité 1 à `min(stock, 10)` plafonnée avec message, 50 lignes max, produit indisponible purgé avec message, pas de réservation de stock ; `Order` au statut `cart` = état transitoire créé puis passé à `pending_payment` dans la transaction de checkout (étape 9) — ADR 0004 (2026-12-02).
 
 ## Points ouverts
 
 - Traduction en arabe : écriture de droite à gauche (RTL) à prévoir dans les gabarits Twig et la feuille de style le moment venu (étape « Plus tard » de `PLAN.md`).
 - `README.md` : la ligne `[VOTRE CHOIX]` subsiste sous la liste des instruments (à retirer par l'humain).
-- Base de test `app_test` : l'utilisateur `app` n'a des droits que sur `app` — accorder les droits ou passer par `.env.test.local` (à trancher à l'étape des tests). `OrderItemFactory` non exercée par la story : à couvrir dans les premiers tests.
+- Base de test `app_test` : l'utilisateur `app` n'a des droits que sur `app` — accorder les droits ou passer par `.env.test.local` (à trancher à l'étape des tests). `OrderItemFactory` non exercée par la story. Bloquant pour les tests de composants Live et les tests fonctionnels (étapes 9-10) : solution recommandée par `architecte` = script d'init MariaDB (`CREATE DATABASE app_test` + `GRANT` à `app`) confié à `devops`, à valider par l'humain.
 - Port 3306 publié sur l'hôte et image `axllent/mailpit:latest` non épinglée : à confirmer ou resserrer.
 - Branches numérotées avec un cran d'avance sur `PLAN.md` (`feature/04-install-bundles` = étape 3) : se fier au numéro d'étape du plan.
 - Catalogue : image de repli `assets/images/placeholder.svg` non vérifiée de bout en bout (aucun produit sans image en démo) ; `console.log` d'origine dans `assets/app.js` à retirer.
