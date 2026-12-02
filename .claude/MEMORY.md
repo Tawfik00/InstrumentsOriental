@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-02 14:27** — Branche `feature/08-panier`. Étape 8 de `PLAN.md` vérifiée et close (ADR 0004) : `CartService` (session `app_cart`), composants Live `AddToCartButton`, `Cart` (`/panier`), `CartCounter` (événement `cart:updated`) ; premiers tests unitaires (36 tests, 80 assertions). Compteur sans rechargement à confirmer dans un navigateur par l'humain. Prochaine étape : étape 9 de `PLAN.md` (commande et workflow `order_process`) — `architecte` d'abord.
+- **2026-12-02 14:27** — Branche `feature/08-panier`. Étape 8 de `PLAN.md` vérifiée et close (ADR 0004) : `CartService` (session `app_cart`), composants Live `AddToCartButton`, `Cart` (`/panier`), `CartCounter` (événement `cart:updated`) ; premiers tests unitaires (36 tests, 80 assertions). Bug du compteur (directive `data-loading` invalide) corrigé le 2026-12-02 sur `feature/09-commande`, vérifié dans Edge headless. Prochaine étape : étape 9 de `PLAN.md` (commande et workflow `order_process`) — `architecte` d'abord.
 
 ## À faire
 
@@ -52,3 +52,4 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Crédits photos : les licences CC BY-SA demandent de citer auteur et licence là où les images sont diffusées — prévoir une page « Crédits » (ou un lien en pied de page) reprenant `fixtures/images/CREDITS.md` avant la préproduction.
 - Sécurité (audit étape 7) : énumération de comptes à l'inscription seulement freinée (5/h/IP) — un flux avec vérification d'e-mail la supprimerait (schéma à modifier) ; CSP à concevoir avec AssetMapper / importmap ; en préprod : `trusted_proxies` / `trusted_hosts` (CSRF stateless basé sur Origin), cookie `secure`, secrets via `secrets:set`, jamais de fixtures, `APP_DEBUG=0` ; ajouter `#[IsGranted('ROLE_ADMIN')]` sur le futur DashboardController EasyAdmin.
 - `composer validate` signale l'absence de `name` / `description` (avertissement de publication, sans effet pour une application) — à compléter si l'on veut une sortie propre.
+- Tests du JavaScript des composants Live : curl ne les couvre pas (bug `data-loading` passé inaperçu à l'étape 8). Contrôle navigateur possible via Edge headless + `var/cdp/cdp.js` (`node.exe` Windows, port 9333), ou par l'humain ; à terme, tests `InteractsWithLiveComponents` (nécessitent la base `app_test`).
