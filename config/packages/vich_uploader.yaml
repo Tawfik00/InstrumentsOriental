@@ -1,0 +1,3 @@
+vich_uploader:
+    db_driver: orm
+    # Les mappings (ex. produits) seront ajoutés à l'étape dédiée.

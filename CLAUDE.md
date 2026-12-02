@@ -11,7 +11,7 @@ L'objectif est de produire un code de qualité production (architecture propre, 
 
 **Langue** : tout en français — commentaires, messages de validation, commits, documentation, échanges. Des langues étrangères pourront être ajoutées dans un second temps au projet.
 
-**État actuel du dépôt :** voir « Point de reprise » et « À faire » dans `.claude/MEMORY.md`. Les §2.1, §3, §4 et §5 décrivent la stack et l'architecture **cibles** (`compose.yaml` existe depuis l'étape 1 ; le squelette Symfony n'est pas encore créé) : vérifier l'existence d'un fichier avant de s'y fier et créer les éléments manquants conformément à ce document.
+**État actuel du dépôt :** voir « Point de reprise » et « À faire » dans `.claude/MEMORY.md`. Les §2.1, §3, §4 et §5 décrivent la stack et l'architecture **cibles** (stack Docker et squelette Symfony 7.4 `--webapp` en place ; bundles métier, entités, `docs/` et tests pas encore créés) : vérifier l'existence d'un fichier avant de s'y fier et créer les éléments manquants conformément à ce document.
 
 **Cadre :** TP individuel (fork du dépôt de référence). Exigences, périmètre et critères d'évaluation : `Cahier des charges — TP-WEB2026 Symfony With Claude.md`. Feuille de route par étapes (0 à 13, agent conseillé pour chacune) : `PLAN.md`. Une étape = une branche créée par l'humain.
 

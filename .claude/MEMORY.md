@@ -4,13 +4,13 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-02** — Branche `fearture/03-install-dev-symfony`. Étape 2 de `PLAN.md` vérifiée et close : squelette Symfony 7.4.25 `--webapp` (PHP 8.5.13, `declare(strict_types=1)` dans `src/Kernel.php`, `public/index.php`, `bin/console`), `extra.symfony.docker: false`, `compose.yaml` intact. `.env` : `DATABASE_URL` (MariaDB 11.4.14, connexion OK) et `MAILER_DSN=smtp://mailer:1025` ; `APP_SECRET` de dev dans `.env.dev`. Page d'accueil Symfony servie via Nginx → php-fpm sur :8000. Linters OK, aucun test. Prochaine étape : étape 3 (installation des bundles).
+- **2026-12-02** — Branche `feature/04-install-bundles`. Étape 3 de `PLAN.md` vérifiée et close : bundles installés (Vich 3.0, Liip 2.19, EasyAdmin 5.10, UX Twig/Live 3.8, Turbo 3.8, Workflow 7.4 ; dev : fixtures 4.3, Foundry 2.17). Vich et Liip enregistrés à la main (pas de recette Flex), `vich_uploader.yaml` minimal sans mapping, `workflow.yaml` vide, aucun Dashboard EasyAdmin. Fichiers de recette `src/DataFixtures/AppFixtures.php` et `src/Story/AppStory.php` conservés. Linters et cache OK, aucun test. Prochaine étape : étape 4 (modèle de données, agent `architecte` puis `dev-symfony`).
 
 ## À faire
 
 - [x] Créer la stack Docker de dev (`compose.yaml` : `nginx`, `php` 8.5-fpm, `database` MariaDB 11.4, `phpmyadmin`, `mailer` Mailpit) — agent `devops` (2026-11-30)
 - [x] Générer le squelette Symfony 7.4 LTS `--webapp` — agent `dev-symfony` (vérifié 2026-12-02)
-- [ ] Installer les bundles de la stack (Vich, Liip, EasyAdmin 5, Symfony UX, fixtures + Foundry)
+- [x] Installer les bundles de la stack (Vich, Liip, EasyAdmin 5, Symfony UX, Workflow, fixtures + Foundry) — agent `dev-symfony` (vérifié 2026-12-02)
 - [ ] Rédiger `docs/devops/docker-setup.md` et `docs/architecture/overview.md` — agent `redacteur-docs`
 - [ ] Mettre en place la CI GitHub Actions (préproduction)
 
@@ -31,3 +31,4 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - `README.md` : la ligne `[VOTRE CHOIX]` subsiste sous la liste des instruments (à retirer par l'humain).
 - Base de test `app_test` : l'utilisateur `app` n'a des droits que sur `app` — accorder les droits ou passer par `.env.test.local` (à trancher à l'étape des tests).
 - Port 3306 publié sur l'hôte et image `axllent/mailpit:latest` non épinglée : à confirmer ou resserrer.
+- Branches numérotées avec un cran d'avance sur `PLAN.md` (`feature/04-install-bundles` = étape 3) : se fier au numéro d'étape du plan.
