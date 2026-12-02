@@ -112,10 +112,11 @@ Ces choix bloquaient la suite du projet (modèle de données, fixtures, textes) 
 
 **Agents :** `architecte` (Opus) → `dev-symfony` → `testeur`
 
-- [ ] `state_machine` `order_process` : `cart` → `pending_payment` → `paid` → `shipped` (+ `cancelled`, `refunded`).
-- [ ] Création de la commande depuis le panier, avec snapshot des `OrderItem`, dans une transaction.
-- [ ] Interdiction de `$order->setStatus(...)` direct : uniquement des transitions.
-- [ ] Vérifier avec `workflow:dump order_process`.
+- [x] `state_machine` `order_process` : `cart` → `pending_payment` → `paid` → `shipped` (+ `cancelled`, `refunded`).
+- [x] Création de la commande depuis le panier, avec snapshot des `OrderItem`, dans une transaction.
+- [x] Interdiction de `$order->setStatus(...)` direct : uniquement des transitions.
+- [x] Vérifier avec `workflow:dump order_process`.
+- Vérifié le 2026-12-02 : ADR 0005 ; `workflow:dump order_process` OK (6 places, 5 transitions) ; `CheckoutService` en `wrapInTransaction` avec snapshot via `addItem()` ; aucun `setStatus()` ; base `app_test` débloquée ; 121 tests (unitaires, intégration, fonctionnels) OK.
 
 ## Étape 10 — Paiement factice
 

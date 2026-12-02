@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Commande n° {{ order.reference }} · Instruments Oriental{% endblock %}
+
+{% block body %}
+    <h1>Commande n° {{ order.reference }}</h1>
+    <p>Passée le {{ order.createdAt|date('d/m/Y H:i') }} · Statut : <strong>{{ order.status.label }}</strong></p>
+
+    {% if order.status.value == 'pending_payment' %}
+        <p class="alert" role="status">En attente de paiement — le paiement sera proposé prochainement.</p>
+    {% endif %}
+
+    <table class="cart-table">
+        <thead>
+            <tr>
+                <th scope="col">Article</th>
+                <th scope="col">Prix unitaire</th>
+                <th scope="col">Quantité</th>
+                <th scope="col">Sous-total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order.items %}
+                <tr>
+                    <td class="cart-table__product">
+                        {% if item.productImage %}
+                            <img src="{{ item.productImage|imagine_filter('product_thumb') }}" alt="" width="80" height="60" loading="lazy">
+                        {% else %}
+                            <img src="{{ asset('images/placeholder.svg') }}" alt="" width="80" height="60" loading="lazy">
+                        {% endif %}
+                        {{ item.productName }}
+                    </td>
+                    <td>{{ item.unitPriceInCents|price }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.lineTotalInCents|price }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p class="cart-total">Total : <strong>{{ order.totalInCents|price }}</strong></p>
+    <p><a href="{{ path('app_account') }}">Retour à mon compte</a></p>
+{% endblock %}

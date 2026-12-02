@@ -52,6 +52,7 @@ security:
         - { path: ^/connexion, roles: PUBLIC_ACCESS }
         - { path: ^/inscription, roles: PUBLIC_ACCESS }
         - { path: ^/admin, roles: ROLE_ADMIN }
+        - { path: ^/commande, roles: ROLE_USER }
         - { path: ^/compte, roles: ROLE_USER }
 
 when@test:

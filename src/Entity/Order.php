@@ -65,6 +65,14 @@ class Order
         return $this->user;
     }
 
+    /**
+     * Référence d'affichage (12 derniers caractères de l'UUID) ; jamais un identifiant d'accès.
+     */
+    public function getReference(): string
+    {
+        return strtoupper(substr($this->id->toRfc4122(), -12));
+    }
+
     public function getStatus(): OrderStatus
     {
         return $this->status;

@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Récapitulatif de commande · Instruments Oriental{% endblock %}
+
+{% block body %}
+    <h1>Récapitulatif de votre commande</h1>
+
+    {% for notice in summary.notices %}
+        <p class="alert" role="status">{{ notice }}</p>
+    {% endfor %}
+
+    <table class="cart-table">
+        <thead>
+            <tr>
+                <th scope="col">Article</th>
+                <th scope="col">Prix unitaire</th>
+                <th scope="col">Quantité</th>
+                <th scope="col">Sous-total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for line in summary.lines %}
+                <tr>
+                    <td>{{ line.product.name }}</td>
+                    <td>{{ line.unitPriceInCents|price }}</td>
+                    <td>{{ line.quantity }}</td>
+                    <td>{{ line.subtotalInCents|price }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p class="cart-total">Total : <strong>{{ summary.totalInCents|price }}</strong></p>
+
+    <form method="post" action="{{ path('app_checkout_confirm') }}" class="cart-actions">
+        <input type="hidden" name="_token" value="{{ csrf_token('checkout') }}">
+        <input type="hidden" name="fingerprint" value="{{ fingerprint }}">
+        <a class="button button--ghost" href="{{ path('app_cart') }}">Modifier le panier</a>
+        <button type="submit" class="button">Confirmer la commande</button>
+    </form>
+{% endblock %}
