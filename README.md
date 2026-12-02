@@ -2,6 +2,25 @@
 
 Création d'un site d'e-commerce sur les instruments de musique orientaux.
 
+## Accès rapide (environnement de dev)
+
+| Service | URL |
+|---------|-----|
+| Site Symfony (Nginx) | <http://localhost:8000> |
+| phpMyAdmin | <http://localhost:8080> |
+| Mailpit (emails capturés) | <http://localhost:8025> |
+
+## Commandes Docker principales
+
+```bash
+docker compose up -d --build      # construire et démarrer la stack
+
+docker compose exec php bash      # ouvrir un shell dans le conteneur php
+
+docker compose down               # arrêter et supprimer les conteneurs (données BDD conservées)
+
+```
+
 ## Projet instruments de musique
 
 Choix de la famille ou des sortes d'instruments :
