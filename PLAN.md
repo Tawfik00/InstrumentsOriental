@@ -40,10 +40,11 @@ Ces choix bloquaient la suite du projet (modèle de données, fixtures, textes) 
 
 **Agent :** `dev-symfony` (Sonnet)
 
-- [ ] Générer le squelette `--webapp` **dans le conteneur `php`**.
-- [ ] Configurer `.env` / `.env.local` : `DATABASE_URL` (MariaDB 11.4), `MAILER_DSN` (Mailpit).
-- [ ] Vérifier que `http://localhost:8000` affiche la page d'accueil Symfony.
-- [ ] Ne jamais committer `.env.local` ni de secrets.
+- [x] Générer le squelette `--webapp` **dans le conteneur `php`** — Symfony 7.4.25, `extra.symfony.docker: false` (aucun compose Flex concurrent).
+- [x] Configurer `.env` / `.env.local` : `DATABASE_URL` (MariaDB 11.4), `MAILER_DSN` (Mailpit) — connexion MariaDB 11.4.14 vérifiée.
+- [x] Vérifier que `http://localhost:8000` affiche la page d'accueil Symfony — « Welcome to Symfony! » servie via Nginx → php-fpm (statut HTTP 404 normal sans route).
+- [x] Ne jamais committer `.env.local` ni de secrets — `.env.local` et la clé `prod.decrypt.private.php` ignorés.
+- Vérifié le 2026-12-02 : `lint:container`, `lint:twig`, `lint:yaml` OK ; PHPUnit opérationnel (aucun test encore).
 
 ## Étape 3 — Installation des bundles
 
