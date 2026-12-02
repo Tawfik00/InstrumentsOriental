@@ -1,3 +1,14 @@
 vich_uploader:
     db_driver: orm
-    # Les mappings (ex. produits) seront ajoutés à l'étape dédiée.
+    metadata:
+        type: attribute
+
+    mappings:
+        products:
+            uri_prefix: /uploads/products
+            upload_destination: '%kernel.project_dir%/public/uploads/products'
+            # Nom de fichier généré : jamais celui fourni par l'utilisateur.
+            namer: Vich\UploaderBundle\Naming\SmartUniqueNamer
+            inject_on_load: false
+            delete_on_update: true
+            delete_on_remove: true
