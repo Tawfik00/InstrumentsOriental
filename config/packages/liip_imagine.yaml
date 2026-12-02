@@ -1,0 +1,22 @@
+# Miniatures produits : générées à la demande dans public/media/cache (ignoré par git).
+liip_imagine:
+    driver: gd
+
+    # Les originaux sont lus dans public/uploads/products (cf. vich_uploader.yaml).
+    loaders:
+        default:
+            filesystem:
+                data_root: '%kernel.project_dir%/public/uploads/products'
+
+    filter_sets:
+        # Vignette de la liste (400x300).
+        product_thumb:
+            quality: 80
+            filters:
+                thumbnail: { size: [400, 300], mode: outbound }
+
+        # Image de la page détail (800x600).
+        product_detail:
+            quality: 85
+            filters:
+                thumbnail: { size: [800, 600], mode: outbound }

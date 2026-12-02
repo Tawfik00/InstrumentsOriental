@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-02 11:48** — Branche `feature/04-install-bundles`. Étape 5 de `PLAN.md` vérifiée et close : factories Foundry (`src/Factory/`), `AppStory` (3 catégories, 12 produits, 4 utilisateurs, 4 paniers en `cart`), images sources dans `fixtures/images/` copiées vers `public/uploads/products/` au chargement. Comptes de démo : `admin@instruments-oriental.test` (ROLE_ADMIN), `client@instruments-oriental.test` (ROLE_USER), mot de passe `password`. Rechargement : `doctrine:fixtures:load -n`. Aucun test PHPUnit encore. Prochaine étape : étape 6 (catalogue, front public) — agent `dev-symfony`.
+- **2026-12-02 12:16** — Branche `feature/06-catalogue`. Étape 6 de `PLAN.md` vérifiée et close : layout, accueil (4 nouveautés), `/catalogue` paginé (9 par page), `/catalogue/{slug}`, `/produit/{uuid}` (404 si inactif), filtre Twig `price` (centimes → « 1 580,00 € »), LiipImagine (`product_thumb`, `product_detail`, driver GD). Aucun test PHPUnit encore. Prochaine étape : étape 7 de `PLAN.md` (authentification) — puis audit `auditeur-securite` obligatoire.
 
 ## À faire
 
@@ -13,6 +13,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - [x] Installer les bundles de la stack (Vich, Liip, EasyAdmin 5, Symfony UX, Workflow, fixtures + Foundry) — agent `dev-symfony` (vérifié 2026-12-02)
 - [x] Concevoir et créer le modèle de données (entités, enum, migration initiale) — `architecte` → `dev-symfony` → `migrations` (vérifié 2026-12-02)
 - [x] Données de démo (factories + story Foundry, images) — agent `testeur` (vérifié 2026-12-02)
+- [x] Catalogue public (layout, liste, détail, miniatures) — agent `dev-symfony` (vérifié 2026-12-02)
 - [ ] Rédiger `docs/devops/docker-setup.md` et `docs/architecture/overview.md` — agent `redacteur-docs`
 - [ ] Mettre en place la CI GitHub Actions (préproduction)
 
@@ -39,4 +40,6 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Base de test `app_test` : l'utilisateur `app` n'a des droits que sur `app` — accorder les droits ou passer par `.env.test.local` (à trancher à l'étape des tests). `OrderItemFactory` non exercée par la story : à couvrir dans les premiers tests.
 - Port 3306 publié sur l'hôte et image `axllent/mailpit:latest` non épinglée : à confirmer ou resserrer.
 - Branches numérotées avec un cran d'avance sur `PLAN.md` (`feature/04-install-bundles` = étape 3) : se fier au numéro d'étape du plan.
+- Catalogue : image de repli `assets/images/placeholder.svg` non vérifiée de bout en bout (aucun produit sans image en démo) ; `console.log` d'origine dans `assets/app.js` à retirer.
+- Nommage des branches : éviter accents et tiret long (`feature/05—Données-de-démo`) — préférer `feature/NN-nom-simple`.
 - Schéma : noms et descriptions de produits monolingues (traduction EN / AR à prévoir).
