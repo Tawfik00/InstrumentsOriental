@@ -95,8 +95,9 @@ Ces choix bloquaient la suite du projet (modèle de données, fixtures, textes) 
 
 **Agents :** `dev-symfony` → `auditeur-securite` (Opus)
 
-- [ ] Inscription, connexion, déconnexion, rôles `ROLE_USER` / `ROLE_ADMIN`.
-- [ ] Protection CSRF, hachage des mots de passe, contrôle d'accès.
+- [x] Inscription, connexion, déconnexion, rôles `ROLE_USER` / `ROLE_ADMIN`.
+- [x] Protection CSRF, hachage des mots de passe, contrôle d'accès.
+- Vérifié le 2026-12-02 : `/connexion`, `/deconnexion` (POST + CSRF), `/inscription`, `/compte`, `role_hierarchy`, throttling ; audit `auditeur-securite` fait (0 critique / 0 haute), corrections appliquées (limiteur d'inscription, temps constant à la connexion, en-têtes HTTP nginx). Le 403 sur `/admin` sera démontrable à l'étape 11.
 
 ## Étape 8 — Panier (Symfony UX Live)
 

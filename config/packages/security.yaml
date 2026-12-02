@@ -5,7 +5,13 @@ security:
 
     # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
     providers:
-        users_in_memory: { memory: null }
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: email
+
+    role_hierarchy:
+        ROLE_ADMIN: ROLE_USER
 
     firewalls:
         dev:
@@ -14,7 +20,26 @@ security:
             security: false
         main:
             lazy: true
-            provider: users_in_memory
+            provider: app_user_provider
+
+            form_login:
+                login_path: app_login
+                check_path: app_login
+                enable_csrf: true
+                # Retour à la page demandée (target path), sinon accueil.
+                default_target_path: app_home
+                use_referer: false
+
+            logout:
+                path: app_logout
+                target: app_home
+                # Jeton CSRF stateless « logout » (paramètre _csrf_token) : déconnexion en POST uniquement.
+                enable_csrf: true
+
+            # Limite les tentatives de connexion (anti force brute).
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
 
             # Activate different ways to authenticate:
             # https://symfony.com/doc/current/security.html#the-firewall
@@ -24,8 +49,10 @@ security:
 
     # Note: Only the *first* matching rule is applied
     access_control:
-        # - { path: ^/admin, roles: ROLE_ADMIN }
-        # - { path: ^/profile, roles: ROLE_USER }
+        - { path: ^/connexion, roles: PUBLIC_ACCESS }
+        - { path: ^/inscription, roles: PUBLIC_ACCESS }
+        - { path: ^/admin, roles: ROLE_ADMIN }
+        - { path: ^/compte, roles: ROLE_USER }
 
 when@test:
     security:

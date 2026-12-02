@@ -8,6 +8,13 @@ framework:
     #esi: true
     #fragments: true
 
+    # Limite les soumissions du formulaire d'inscription (anti-énumération de comptes).
+    rate_limiter:
+        registration:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '1 hour'
+
 when@test:
     framework:
         test: true

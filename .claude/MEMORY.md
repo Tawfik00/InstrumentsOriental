@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-02 12:16** — Branche `feature/06-catalogue`. Étape 6 de `PLAN.md` vérifiée et close : layout, accueil (4 nouveautés), `/catalogue` paginé (9 par page), `/catalogue/{slug}`, `/produit/{uuid}` (404 si inactif), filtre Twig `price` (centimes → « 1 580,00 € »), LiipImagine (`product_thumb`, `product_detail`, driver GD). Aucun test PHPUnit encore. Prochaine étape : étape 7 de `PLAN.md` (authentification) — puis audit `auditeur-securite` obligatoire.
+- **2026-12-02 13:32** — Branche `feature/07-authentification`. Étape 7 de `PLAN.md` vérifiée et close, audit `auditeur-securite` fait (0 critique / 0 haute ; M1, B1, B2, B4, B5 corrigés ; B3 accepté) : `/connexion`, `/deconnexion` (POST + CSRF), `/inscription` (DTO, limiteur 5/h/IP, connexion auto), `/compte` ; en-têtes de sécurité nginx. Aucun test PHPUnit encore. Prochaine étape : étape 8 de `PLAN.md` (panier, Symfony UX Live).
 
 ## À faire
 
@@ -14,6 +14,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - [x] Concevoir et créer le modèle de données (entités, enum, migration initiale) — `architecte` → `dev-symfony` → `migrations` (vérifié 2026-12-02)
 - [x] Données de démo (factories + story Foundry, images) — agent `testeur` (vérifié 2026-12-02)
 - [x] Catalogue public (layout, liste, détail, miniatures) — agent `dev-symfony` (vérifié 2026-12-02)
+- [x] Authentification + audit de sécurité — `dev-symfony` → `auditeur-securite` → `dev-symfony` / `devops` (vérifié 2026-12-02)
 - [ ] Rédiger `docs/devops/docker-setup.md` et `docs/architecture/overview.md` — agent `redacteur-docs`
 - [ ] Mettre en place la CI GitHub Actions (préproduction)
 
@@ -33,6 +34,8 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Commande : `user` obligatoire (pas de commande invité) et pas d'adresse de livraison ni de frais de port pour l'instant — choix humain (2026-12-02).
 - Données de démo : commandes de démo uniquement au statut `cart` tant que le workflow `order_process` n'est pas configuré ; images sources versionnées dans `fixtures/images/` (2026-12-02).
 - Photos de démo : vraies photos libres de Wikimedia Commons (CC0 / CC BY-SA) au format 1200x900, sources et licences dans `fixtures/images/CREDITS.md` ; garder les mêmes noms de fichiers pour en changer (2026-12-02).
+- Authentification : `form_login` + CSRF stateless (contrôle d'Origin), déconnexion en POST avec CSRF, inscription via DTO `RegistrationData` et service `UserRegistration`, connexion automatique après inscription, pas de remember_me ni de vérification d'e-mail ; `default_locale: fr` ; limiteur d'inscription 5/h/IP ; `LoginTimingSubscriber` contre l'oracle temporel (2026-12-02).
+- Risque accepté (audit étape 7, B3) : le throttling de connexion compte aussi les POST rejetés pour CSRF, donc une page tierce peut verrouiller un compte 15 min depuis l'IP de la victime — impact faible (2026-12-02).
 
 ## Points ouverts
 
@@ -45,3 +48,5 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Nommage des branches : éviter accents et tiret long (`feature/05—Données-de-démo`) — préférer `feature/NN-nom-simple`.
 - Schéma : noms et descriptions de produits monolingues (traduction EN / AR à prévoir).
 - Crédits photos : les licences CC BY-SA demandent de citer auteur et licence là où les images sont diffusées — prévoir une page « Crédits » (ou un lien en pied de page) reprenant `fixtures/images/CREDITS.md` avant la préproduction.
+- Sécurité (audit étape 7) : énumération de comptes à l'inscription seulement freinée (5/h/IP) — un flux avec vérification d'e-mail la supprimerait (schéma à modifier) ; CSP à concevoir avec AssetMapper / importmap ; en préprod : `trusted_proxies` / `trusted_hosts` (CSRF stateless basé sur Origin), cookie `secure`, secrets via `secrets:set`, jamais de fixtures, `APP_DEBUG=0` ; ajouter `#[IsGranted('ROLE_ADMIN')]` sur le futur DashboardController EasyAdmin.
+- `composer validate` signale l'absence de `name` / `description` (avertissement de publication, sans effet pour une application) — à compléter si l'on veut une sortie propre.
