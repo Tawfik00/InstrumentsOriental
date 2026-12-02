@@ -19,3 +19,12 @@
 # PHPUnit
 /.phpunit.cache/
 /phpunit.xml
+
+# Docker : surcharges locales
+/compose.override.yaml
+
+# Secrets de production Symfony (clé de déchiffrement)
+/config/secrets/prod/prod.decrypt.private.php
+
+# Dépendances AssetMapper (importmap)
+/assets/vendor/
