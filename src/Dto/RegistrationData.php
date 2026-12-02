@@ -38,6 +38,6 @@ final class RegistrationData
 
     #[Assert\NotBlank(message: 'Veuillez saisir un mot de passe.')]
     #[Assert\Length(min: 12, max: 4096, minMessage: 'Le mot de passe doit contenir au moins {{ limit }} caractères.')]
-    #[Assert\PasswordStrength(minScore: Assert\PasswordStrength::STRENGTH_MEDIUM, message: 'Ce mot de passe est trop faible : mélangez majuscules, minuscules, chiffres et symboles.')]
+    #[Assert\PasswordStrength(minScore: Assert\PasswordStrength::STRENGTH_WEAK, message: 'Ce mot de passe est trop prévisible : mélangez majuscules, minuscules, chiffres et symboles, ou allongez-le.')]
     public ?string $plainPassword = null;
 }

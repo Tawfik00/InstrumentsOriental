@@ -5,7 +5,7 @@
                 <input type="number" min="1" max="{{ this.maxQuantity }}" data-model="quantity" value="{{ quantity }}">
             </label>
         {% endif %}
-        <button type="button" class="button" {{ live_action('add') }} data-loading="attr(disabled)">Ajouter au panier</button>
+        <button type="button" class="button" {{ live_action('add') }} data-loading="addAttribute(disabled)">Ajouter au panier</button>
     {% else %}
         <button type="button" class="button" disabled>Rupture de stock</button>
     {% endif %}

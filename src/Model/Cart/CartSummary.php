@@ -25,4 +25,18 @@ final readonly class CartSummary
     {
         return [] === $this->lines;
     }
+
+    /**
+     * Empreinte SHA-256 du contenu (produit, quantité, prix unitaire), indépendante de l'ordre des lignes.
+     */
+    public function getFingerprint(): string
+    {
+        $parts = array_map(
+            static fn (CartLine $line): string => sprintf('%s:%d:%d', $line->getProductId(), $line->quantity, $line->getUnitPriceInCents()),
+            $this->lines,
+        );
+        sort($parts, SORT_STRING);
+
+        return hash('sha256', implode('|', $parts));
+    }
 }

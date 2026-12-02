@@ -50,8 +50,7 @@
         <p class="cart-total">Total : <strong>{{ summary.totalInCents|price }}</strong></p>
         <p class="cart-actions">
             <button type="button" class="button button--ghost" {{ live_action('clear') }}>Vider le panier</button>
-            {# Étape 9 : lien vers le checkout. #}
-            <button type="button" class="button" disabled>Commander (bientôt disponible)</button>
+            <a class="button" href="{{ path('app_checkout') }}">{{ is_granted('ROLE_USER') ? 'Commander' : 'Se connecter pour commander' }}</a>
         </p>
     {% endif %}
 </div>

@@ -39,7 +39,7 @@ final class RegistrationFormType extends AbstractType
                 'type' => PasswordType::class,
                 'first_options' => [
                     'label' => 'Mot de passe',
-                    'help' => '12 caractères minimum, avec un mélange de lettres, chiffres et symboles.',
+                    'help' => '12 caractères minimum, en mélangeant majuscules, minuscules, chiffres et symboles.',
                     'attr' => ['autocomplete' => 'new-password'],
                 ],
                 'second_options' => [

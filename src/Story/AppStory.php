@@ -18,8 +18,9 @@ use Zenstruck\Foundry\Story;
  *  - admin@instruments-oriental.test  (ROLE_ADMIN)
  *  - client@instruments-oriental.test (ROLE_USER)
  *
- * Toutes les commandes sont au statut `cart` : aucun appel à setStatus(),
- * les statuts suivants relèvent du workflow `order_process`.
+ * Commandes : cinq commandes aux statuts variés (expédiée, en attente de paiement,
+ * annulée, remboursée, payée), obtenus uniquement par transitions du workflow
+ * `order_process` (aucun appel à setStatus()).
  */
 #[AsFixture(name: 'main')]
 final class AppStory extends Story
@@ -109,11 +110,13 @@ final class AppStory extends Story
             'email' => 'julien.moreau@instruments-oriental.test', 'firstName' => 'Julien', 'lastName' => 'Moreau',
         ]);
 
-        // Paniers de démo (statut `cart`), remplis via Order::addItem().
-        OrderFactory::new(['user' => $client])->withItems([[$oudDamas, 1], [$riq, 2]])->create();
-        OrderFactory::new(['user' => $leila])->withItems([[$qanunEgypte, 1]])->create();
-        OrderFactory::new(['user' => $julien])->withItems([[$derbouka, 1], [$daf, 1], [$neyKurde, 3]])->create();
-        OrderFactory::new(['user' => $admin])->create(); // panier vide
+        // Commandes de démo : lignes via Order::addItem(), statuts via le workflow `order_process`
+        // (jamais le duduk en rupture de stock, ni le produit inactif). Le compte admin n'a aucune commande.
+        OrderFactory::new(['user' => $client])->withItems([[$oudDamas, 1], [$riq, 2]])->shipped()->create();
+        OrderFactory::new(['user' => $client])->withItems([[$neyKurde, 1]])->pendingPayment()->create();
+        OrderFactory::new(['user' => $leila])->withItems([[$qanunEgypte, 1]])->cancelled()->create();
+        OrderFactory::new(['user' => $leila])->withItems([[$daf, 1]])->refunded()->create();
+        OrderFactory::new(['user' => $julien])->withItems([[$derbouka, 1], [$daf, 1], [$neyKurde, 2]])->paid()->create();
 
         $this->addState('admin', $admin);
         $this->addState('client', $client);

@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-02 14:27** — Branche `feature/08-panier`. Étape 8 de `PLAN.md` vérifiée et close (ADR 0004) : `CartService` (session `app_cart`), composants Live `AddToCartButton`, `Cart` (`/panier`), `CartCounter` (événement `cart:updated`) ; premiers tests unitaires (36 tests, 80 assertions). Compteur sans rechargement à confirmer dans un navigateur par l'humain. Prochaine étape : étape 9 de `PLAN.md` (commande et workflow `order_process`) — `architecte` d'abord.
+- **2026-12-02 15:07** — Branche `feature/09-commande`. Étape 9 de `PLAN.md` vérifiée et close (ADR 0005) : workflow `order_process` (checkout, pay, cancel, ship, refund), `CheckoutService` transactionnel, `/commande/recapitulatif`, `POST /commande`, `/compte/commandes/{uuid}` (`OrderVoter`, 404), « Mes commandes » ; fixtures à 5 statuts via le workflow ; base `app_test` opérationnelle ; 121 tests OK. Correctif du compteur du panier inclus sur cette branche. Prochaine étape : étape 10 de `PLAN.md` (paiement factice), puis audit `auditeur-securite` obligatoire.
 
 ## À faire
 
@@ -16,6 +16,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - [x] Catalogue public (layout, liste, détail, miniatures) — agent `dev-symfony` (vérifié 2026-12-02)
 - [x] Authentification + audit de sécurité — `dev-symfony` → `auditeur-securite` → `dev-symfony` / `devops` (vérifié 2026-12-02)
 - [x] Panier en session + composants Live + premiers tests — `architecte` → `dev-symfony` → `testeur` (vérifié 2026-12-02)
+- [x] Commande + workflow `order_process` + base de test + tests d'intégration / fonctionnels — `devops`, `architecte` → `dev-symfony` → `testeur` (vérifié 2026-12-02)
 - [ ] Rédiger `docs/devops/docker-setup.md` et `docs/architecture/overview.md` — agent `redacteur-docs`
 - [ ] Mettre en place la CI GitHub Actions (préproduction)
 
@@ -39,11 +40,15 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Risque accepté (audit étape 7, B3) : le throttling de connexion compte aussi les POST rejetés pour CSRF, donc une page tierce peut verrouiller un compte 15 min depuis l'IP de la victime — impact faible (2026-12-02).
 - Panier : en session uniquement (clé `app_cart`, `[uuid RFC 4122 => int]`), accès anonyme, prix relus en base, quantité 1 à `min(stock, 10)` plafonnée avec message, 50 lignes max, produit indisponible purgé avec message, pas de réservation de stock ; `Order` au statut `cart` = état transitoire créé puis passé à `pending_payment` dans la transaction de checkout (étape 9) — ADR 0004 (2026-12-02).
 
+- Workflow et checkout : `state_machine` `order_process` (places `App\Enum\OrderStatus::*`, transitions `checkout`, `pay`, `cancel` depuis cart/pending_payment, `ship`, `refund` depuis paid/shipped) ; `CheckoutService` transactionnel (relecture `HINT_REFRESH` sans verrou, le verrou `PESSIMISTIC_WRITE` est reporté sur `pay` à l'étape 10), empreinte du récapitulatif, panier vidé après commit ; `OrderVoter` propriétaire seul, refus en 404 ; fixtures par transitions, plus de commande `cart` — ADR 0005, aucune migration (2026-12-02).
+- Base de test : `app_test` créée par `docker/mariadb/initdb/01-test-database.sh` (droits de `app` sur `app\_test%`), tests avec Foundry `ResetDatabase` + `Factories` (2026-12-02).
+- Mot de passe : 12 caractères minimum + `PasswordStrength` niveau WEAK (≥ 60 bits) — MEDIUM refusait quasiment tout mot de passe de 12-13 caractères ; choix humain « assouplir » (2026-12-02).
+
 ## Points ouverts
 
 - Traduction en arabe : écriture de droite à gauche (RTL) à prévoir dans les gabarits Twig et la feuille de style le moment venu (étape « Plus tard » de `PLAN.md`).
 - `README.md` : la ligne `[VOTRE CHOIX]` subsiste sous la liste des instruments (à retirer par l'humain).
-- Base de test `app_test` : l'utilisateur `app` n'a des droits que sur `app` — accorder les droits ou passer par `.env.test.local` (à trancher à l'étape des tests). `OrderItemFactory` non exercée par la story. Bloquant pour les tests de composants Live et les tests fonctionnels (étapes 9-10) : solution recommandée par `architecte` = script d'init MariaDB (`CREATE DATABASE app_test` + `GRANT` à `app`) confié à `devops`, à valider par l'humain.
+- Base de test `app_test` : résolu (étape 9). `OrderItemFactory` toujours non exercée par la story.
 - Port 3306 publié sur l'hôte et image `axllent/mailpit:latest` non épinglée : à confirmer ou resserrer.
 - Branches numérotées avec un cran d'avance sur `PLAN.md` (`feature/04-install-bundles` = étape 3) : se fier au numéro d'étape du plan.
 - Catalogue : image de repli `assets/images/placeholder.svg` non vérifiée de bout en bout (aucun produit sans image en démo) ; `console.log` d'origine dans `assets/app.js` à retirer.
@@ -52,3 +57,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Crédits photos : les licences CC BY-SA demandent de citer auteur et licence là où les images sont diffusées — prévoir une page « Crédits » (ou un lien en pied de page) reprenant `fixtures/images/CREDITS.md` avant la préproduction.
 - Sécurité (audit étape 7) : énumération de comptes à l'inscription seulement freinée (5/h/IP) — un flux avec vérification d'e-mail la supprimerait (schéma à modifier) ; CSP à concevoir avec AssetMapper / importmap ; en préprod : `trusted_proxies` / `trusted_hosts` (CSRF stateless basé sur Origin), cookie `secure`, secrets via `secrets:set`, jamais de fixtures, `APP_DEBUG=0` ; ajouter `#[IsGranted('ROLE_ADMIN')]` sur le futur DashboardController EasyAdmin.
 - `composer validate` signale l'absence de `name` / `description` (avertissement de publication, sans effet pour une application) — à compléter si l'on veut une sortie propre.
+- Tests du JavaScript des composants Live : curl ne les couvre pas (bug `data-loading` passé inaperçu à l'étape 8). Contrôle navigateur possible via Edge headless + `var/cdp/cdp.js` (`node.exe` Windows, port 9333), ou par l'humain ; à terme, tests `InteractsWithLiveComponents` (nécessitent la base `app_test`).
+- Étape 10 : verrou `PESSIMISTIC_WRITE` sur les produits avant `decreaseStock()` dans l'abonné `completed.pay` ; comportement si stock épuisé entre checkout et paiement ; les fixtures qui appliquent `pay` déclencheront décrémentation et e-mails (synchrone ou Messenger à trancher) ; remplacer la redirection post-checkout par la page de paiement factice.
+- Étape 11 : le workflow n'a pas de garde de rôle — restreindre `ship` / `refund` à `ROLE_ADMIN` dans EasyAdmin. Commandes `pending_payment` abandonnées : pas d'expiration automatique.
+- Tests : PHPUnit ~1 min (`ResetDatabase` par test) — `dama/doctrine-test-bundle` à proposer (`composer require --dev`, validation humaine). Un POST `/commande` à CSRF invalide renvoie 302 vers `/connexion` (pas 403).

@@ -8,6 +8,7 @@ use App\Entity\Category;
 use App\Entity\Product;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\ORM\Query;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Uid\Uuid;
@@ -104,6 +105,35 @@ class ProductRepository extends ServiceEntityRepository
             ->andWhere('p.id IN (:ids)')
             ->setParameter('ids', array_map(static fn (Uuid $id): string => $id->toBinary(), $ids), ArrayParameterType::BINARY)
             ->getQuery()
+            ->getResult();
+
+        $indexed = [];
+        foreach ($products as $product) {
+            $indexed[$product->getId()->toRfc4122()] = $product;
+        }
+
+        return $indexed;
+    }
+
+    /**
+     * Produits (actifs ou non) relus en base pour la validation de commande, sans verrou.
+     *
+     * @param list<Uuid> $ids
+     *
+     * @return array<string, Product> indexés par UUID RFC 4122
+     */
+    public function findByIdsForCheckout(array $ids): array
+    {
+        if ([] === $ids) {
+            return [];
+        }
+
+        /** @var list<Product> $products */
+        $products = $this->createQueryBuilder('p')
+            ->andWhere('p.id IN (:ids)')
+            ->setParameter('ids', array_map(static fn (Uuid $id): string => $id->toBinary(), $ids), ArrayParameterType::BINARY)
+            ->getQuery()
+            ->setHint(Query::HINT_REFRESH, true)
             ->getResult();
 
         $indexed = [];

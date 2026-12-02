@@ -7,6 +7,7 @@ Décisions associées :
 - [ADR 0002 — Catégorisation du catalogue par une entité `Category`](decisions/0002-entite-category.md)
 - [ADR 0003 — Statut de commande : enum `OrderStatus` et marking store du workflow](decisions/0003-statut-commande-marking-store.md)
 - [ADR 0004 — Panier actif en session, distinct de l'entité `Order`](decisions/0004-panier-en-session.md) (aucun impact sur le schéma)
+- [ADR 0005 — Workflow `order_process` et création de commande (checkout)](decisions/0005-workflow-commande-et-checkout.md) (aucune migration)
 
 ## Règles transverses
 
@@ -150,6 +151,25 @@ API de l'entité :
 - `__construct(User $user)` : statut `Cart`, total `0`, `createdAt` = maintenant.
 - `addItem(Product $product, int $quantity): OrderItem` : crée la ligne snapshot, l'ajoute à la collection, recalcule `totalInCents`. Refusé (exception `LogicException`) si le statut n'est plus `Cart`.
 - `getStatus(): OrderStatus` et `setStatus(OrderStatus $status, array $context = []): void` : accesseurs **réservés au marking store** du workflow (docblock `@internal`) ; aucun autre code n'appelle `setStatus()`.
+- `getReference(): string` (étape 9) : 12 derniers caractères hexadécimaux de l'UUID (partie aléatoire), en majuscules, pour l'affichage « Commande n° … » ; calculé, non stocké. L'URL utilise l'UUID complet.
+
+Cycle de vie (workflow `order_process`, ADR 0005) :
+
+```mermaid
+stateDiagram-v2
+    [*] --> cart
+    cart --> pending_payment : checkout
+    cart --> cancelled : cancel
+    pending_payment --> paid : pay
+    pending_payment --> cancelled : cancel
+    paid --> shipped : ship
+    paid --> refunded : refund
+    shipped --> refunded : refund
+    cancelled --> [*]
+    refunded --> [*]
+```
+
+`cart` est transitoire : une commande est créée, remplie et passée en `pending_payment` dans la même transaction (ADR 0004 et 0005) ; aucune commande `cart` ne persiste.
 
 ### `OrderItem` — table `order_items`
 
