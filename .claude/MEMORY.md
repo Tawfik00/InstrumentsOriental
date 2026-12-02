@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-02** — Branche `feature/04-install-bundles` (l'humain a choisi de continuer sur cette branche). Étape 4 de `PLAN.md` vérifiée et close : schéma conçu par `architecte` (`docs/architecture/database-schema.md`, ADR 0001 à 0003), entités `User`, `Category`, `Product`, `Order`, `OrderItem` + enum `OrderStatus` + repositories, mapping Vich `products`, migration `Version20261202103518` appliquée (réversible, `schema:validate` OK, inclut `messenger_messages`). Aucune fixture, aucun workflow configuré, aucun test. Prochaine étape : étape 5 (données de démo, Foundry) — attention, les commandes de démo ne doivent pas appeler `setStatus()` (workflow à configurer d'abord ou commandes au statut `cart` seulement).
+- **2026-12-02 11:48** — Branche `feature/04-install-bundles`. Étape 5 de `PLAN.md` vérifiée et close : factories Foundry (`src/Factory/`), `AppStory` (3 catégories, 12 produits, 4 utilisateurs, 4 paniers en `cart`), images sources dans `fixtures/images/` copiées vers `public/uploads/products/` au chargement. Comptes de démo : `admin@instruments-oriental.test` (ROLE_ADMIN), `client@instruments-oriental.test` (ROLE_USER), mot de passe `password`. Rechargement : `doctrine:fixtures:load -n`. Aucun test PHPUnit encore. Prochaine étape : étape 6 (catalogue, front public) — agent `dev-symfony`.
 
 ## À faire
 
@@ -12,6 +12,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - [x] Générer le squelette Symfony 7.4 LTS `--webapp` — agent `dev-symfony` (vérifié 2026-12-02)
 - [x] Installer les bundles de la stack (Vich, Liip, EasyAdmin 5, Symfony UX, Workflow, fixtures + Foundry) — agent `dev-symfony` (vérifié 2026-12-02)
 - [x] Concevoir et créer le modèle de données (entités, enum, migration initiale) — `architecte` → `dev-symfony` → `migrations` (vérifié 2026-12-02)
+- [x] Données de démo (factories + story Foundry, images) — agent `testeur` (vérifié 2026-12-02)
 - [ ] Rédiger `docs/devops/docker-setup.md` et `docs/architecture/overview.md` — agent `redacteur-docs`
 - [ ] Mettre en place la CI GitHub Actions (préproduction)
 
@@ -27,13 +28,15 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Identifiants : UUIDv7 (type Doctrine `uuid`, `BINARY(16)` sur MariaDB) sur **toutes** les entités, générés au constructeur ; tables au pluriel (`users`, `categories`, `products`, `orders`, `order_items`) — ADR 0001 (2026-12-02).
 - Catégorisation : entité `Category` (name et slug uniques, position) éditable dans EasyAdmin, `Product` → ManyToOne obligatoire, `onDelete RESTRICT` ; démo Cordes / Vents / Percussions — choix humain, détails ADR 0002 (2026-12-02).
 - Statut de commande : `Order::$status` typé `OrderStatus` (`VARCHAR(20)`, `enumType`), marking store `method` / `property: status` (supporté nativement en 7.4) ; `setStatus()` public `@internal`, réservé au workflow — ADR 0003 (2026-12-02).
-- Modèle : `Product` avec `stock`, `isActive` (retrait sans suppression), `updatedAt` (exigé par Vich) ; `Order.totalInCents` stocké, recalculé par `Order::addItem()` ; `OrderItem` `readOnly`, snapshot + lien `product` `SET NULL` ; `orders.user_id` obligatoire `RESTRICT` (pas de commande invité — à confirmer par l'humain) — `docs/architecture/database-schema.md` (2026-12-02).
+- Modèle : `Product` avec `stock`, `isActive` (retrait sans suppression), `updatedAt` (exigé par Vich) ; `Order.totalInCents` stocké, recalculé par `Order::addItem()` ; `OrderItem` `readOnly`, snapshot + lien `product` `SET NULL` ; `orders.user_id` obligatoire `RESTRICT` — `docs/architecture/database-schema.md` (2026-12-02).
+- Commande : `user` obligatoire (pas de commande invité) et pas d'adresse de livraison ni de frais de port pour l'instant — choix humain (2026-12-02).
+- Données de démo : commandes de démo uniquement au statut `cart` tant que le workflow `order_process` n'est pas configuré ; images sources versionnées dans `fixtures/images/` (2026-12-02).
 
 ## Points ouverts
 
 - Traduction en arabe : écriture de droite à gauche (RTL) à prévoir dans les gabarits Twig et la feuille de style le moment venu (étape « Plus tard » de `PLAN.md`).
 - `README.md` : la ligne `[VOTRE CHOIX]` subsiste sous la liste des instruments (à retirer par l'humain).
-- Base de test `app_test` : l'utilisateur `app` n'a des droits que sur `app` — accorder les droits ou passer par `.env.test.local` (à trancher à l'étape des tests).
+- Base de test `app_test` : l'utilisateur `app` n'a des droits que sur `app` — accorder les droits ou passer par `.env.test.local` (à trancher à l'étape des tests). `OrderItemFactory` non exercée par la story : à couvrir dans les premiers tests.
 - Port 3306 publié sur l'hôte et image `axllent/mailpit:latest` non épinglée : à confirmer ou resserrer.
 - Branches numérotées avec un cran d'avance sur `PLAN.md` (`feature/04-install-bundles` = étape 3) : se fier au numéro d'étape du plan.
-- Schéma (signalés par `architecte`, non tranchés) : adresse de livraison et frais de port absents ; commande invité exclue (`user` obligatoire) à confirmer ; noms et descriptions de produits monolingues (traduction EN / AR à prévoir).
+- Schéma : noms et descriptions de produits monolingues (traduction EN / AR à prévoir).
