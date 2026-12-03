@@ -9,6 +9,7 @@ use App\Enum\OrderStatus;
 use App\Story\AppStory;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Bundle\FrameworkBundle\Test\MailerAssertionsTrait;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
@@ -18,6 +19,7 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 final class AppStoryTest extends KernelTestCase
 {
     use Factories;
+    use MailerAssertionsTrait;
     use ResetDatabase;
 
     public function testLaStoryChargeCinqCommandesDeStatutsDistinctsSansPanier(): void
@@ -73,5 +75,27 @@ final class AppStoryTest extends KernelTestCase
         );
 
         self::assertSame(0, (int) $nombre);
+    }
+
+    public function testLesCommandesPayeesDeDemoDecremententLeStockSansEnvoyerDEmail(): void
+    {
+        self::bootKernel();
+        AppStory::load();
+
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $stocks = $em->getConnection()->fetchAllKeyValue('SELECT name, stock FROM products');
+        $attendus = [
+            'Oud de Damas' => 3,
+            'Riq' => 7,
+            'Daf' => 8,
+            'Derbouka' => 14,
+            'Ney' => 10,
+        ];
+        foreach ($attendus as $fragment => $stock) {
+            $trouves = array_filter($stocks, static fn (string $nom): bool => str_contains($nom, $fragment), ARRAY_FILTER_USE_KEY);
+            self::assertNotSame([], $trouves, sprintf('Produit « %s » introuvable.', $fragment));
+            self::assertContains($stock, array_map('intval', $trouves), sprintf('Stock attendu pour « %s » : %d.', $fragment, $stock));
+        }
+        self::assertEmailCount(0, null, 'Le chargement des fixtures ne doit envoyer aucun e-mail.');
     }
 }

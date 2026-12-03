@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Paiement (simulation) · Instruments Oriental{% endblock %}
+
+{% block body %}
+    <p class="alert alert--error fake-gateway__banner" role="note">Passerelle de paiement factice — aucune transaction réelle n'est effectuée.</p>
+
+    <h1>Paiement sécurisé (simulation)</h1>
+    <p>Commande n° <strong>{{ order.reference }}</strong> · {{ order.items|length }} article(s)</p>
+    <p class="cart-total">Total à payer : <strong>{{ order.totalInCents|price }}</strong></p>
+
+    <form method="post" action="{{ path('app_payment_fake_submit', {id: order.id.toRfc4122}) }}" class="fake-gateway__actions">
+        <input type="hidden" name="_token" value="{{ csrf_token('payment-' ~ order.id.toRfc4122) }}">
+        <button type="submit" name="outcome" value="succeeded" class="button">Simuler succès</button>
+        <button type="submit" name="outcome" value="declined" class="button">Simuler échec (fonds insuffisants)</button>
+        <button type="submit" name="outcome" value="abandoned" class="button">Simuler abandon</button>
+    </form>
+
+    <p><a href="{{ path('app_order_show', {id: order.id.toRfc4122}) }}">Retour à ma commande</a></p>
+{% endblock %}

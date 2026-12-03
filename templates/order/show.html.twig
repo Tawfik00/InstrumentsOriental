@@ -7,7 +7,8 @@
     <p>Passée le {{ order.createdAt|date('d/m/Y H:i') }} · Statut : <strong>{{ order.status.label }}</strong></p>
 
     {% if order.status.value == 'pending_payment' %}
-        <p class="alert" role="status">En attente de paiement — le paiement sera proposé prochainement.</p>
+        <p class="alert" role="status">En attente de paiement.</p>
+        <p><a class="button" href="{{ path('app_payment_start', {id: order.id.toRfc4122}) }}">Payer</a></p>
     {% endif %}
 
     <table class="cart-table">

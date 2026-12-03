@@ -53,9 +53,9 @@ final class CheckoutController extends AbstractController
             return $this->redirectToRoute('app_cart');
         }
 
-        $this->addFlash('success', sprintf('Commande n° %s enregistrée.', $order->getReference()));
+        $this->addFlash('success', sprintf('Commande n° %s enregistrée. Il ne reste plus qu\'à la payer.', $order->getReference()));
 
-        // Point unique de redirection : l'étape 10 l'orientera vers le paiement.
-        return $this->redirectToRoute('app_order_show', ['id' => $order->getId()->toRfc4122()]);
+        // Point unique de redirection : le paiement, quelle que soit la passerelle (ADR 0006).
+        return $this->redirectToRoute('app_payment_start', ['id' => $order->getId()->toRfc4122()]);
     }
 }

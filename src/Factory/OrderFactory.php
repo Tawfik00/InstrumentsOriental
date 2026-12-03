@@ -14,6 +14,7 @@ use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
  * Crée des commandes au statut initial `cart` ; les statuts suivants sont
  * atteints uniquement en appliquant des transitions du workflow `order_process`
  * (withTransitions() et raccourcis) : le statut n'est jamais forcé.
+ * Attention : `pay` décrémente le stock des produits (abonné `completed.pay`) : utiliser des quantités ≤ stock.
  *
  * @extends PersistentObjectFactory<Order>
  */

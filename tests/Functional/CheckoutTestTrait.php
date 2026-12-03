@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional;
 
+use App\Entity\Order;
 use App\Entity\User;
 use App\Service\CartService;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -65,5 +66,18 @@ trait CheckoutTestTrait
             'fingerprint' => (string) $crawler->filter('input[name="fingerprint"]')->attr('value'),
             '_token' => (string) $crawler->filter('input[name="_token"]')->attr('value'),
         ];
+    }
+
+    /**
+     * Lit le jeton CSRF du formulaire de la page de paiement factice d'une commande.
+     *
+     * @return array{_token: string}
+     */
+    private function lireFormulaireDePaiement(KernelBrowser $client, Order $commande): array
+    {
+        $crawler = $client->request('GET', '/commande/'.$commande->getId()->toRfc4122().'/paiement/simulation');
+        self::assertResponseIsSuccessful();
+
+        return ['_token' => (string) $crawler->filter('input[name="_token"]')->attr('value')];
     }
 }

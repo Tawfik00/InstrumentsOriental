@@ -122,10 +122,11 @@ Ces choix bloquaient la suite du projet (modèle de données, fixtures, textes) 
 
 **Agents :** `dev-symfony` → `testeur` → `auditeur-securite`
 
-- [ ] `PaymentGatewayInterface` + implémentation factice.
-- [ ] `FakePaymentController` avec 3 boutons : Succès (`pay`), Échec (flash + retour checkout), Abandon (`cancelled`).
-- [ ] `EventSubscriber` sur `workflow.order_process.completed.pay` : décrémentation du stock + email de confirmation (visible dans Mailpit).
-- [ ] Tests fonctionnels des 3 scénarios.
+- [x] `PaymentGatewayInterface` + implémentation factice.
+- [x] `FakePaymentController` avec 3 boutons : Succès (`pay`), Échec (flash + retour checkout), Abandon (`cancelled`).
+- [x] `EventSubscriber` sur `workflow.order_process.completed.pay` : décrémentation du stock + email de confirmation (visible dans Mailpit).
+- [x] Tests fonctionnels des 3 scénarios.
+- Vérifié le 2026-12-03 : ADR 0006 ; verrous `PESSIMISTIC_WRITE` (commande puis produits), garde `pay`, e-mail envoyé après commit (Mailpit) ; audit `auditeur-securite` fait (0 critique / 0 haute, M1 corrigée : `PAYMENT_GATEWAY` explicite) ; 195 tests OK.
 
 ## Étape 11 — Back-office EasyAdmin
 

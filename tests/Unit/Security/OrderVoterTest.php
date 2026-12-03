@@ -65,4 +65,18 @@ final class OrderVoterTest extends TestCase
         self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($this->jeton($utilisateur), new \stdClass(), [OrderVoter::VIEW]));
         self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($this->jeton($utilisateur), new Order($utilisateur), ['AUTRE_ATTRIBUT']));
     }
+
+    public function testLePaiementEstReserveAuProprietaire(): void
+    {
+        $proprietaire = new User();
+        $admin = new User();
+        $admin->setRoles(['ROLE_ADMIN']);
+        $commande = new Order($proprietaire);
+        $voter = new OrderVoter();
+
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($this->jeton($proprietaire), $commande, [OrderVoter::PAY]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($this->jeton(new User()), $commande, [OrderVoter::PAY]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($this->jeton($admin), $commande, [OrderVoter::PAY]), 'L\'administrateur ne peut pas payer la commande d\'autrui.');
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($this->jeton(null), $commande, [OrderVoter::PAY]));
+    }
 }
