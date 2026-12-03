@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-02 15:07** — Branche `feature/09-commande`. Étape 9 de `PLAN.md` vérifiée et close (ADR 0005) : workflow `order_process` (checkout, pay, cancel, ship, refund), `CheckoutService` transactionnel, `/commande/recapitulatif`, `POST /commande`, `/compte/commandes/{uuid}` (`OrderVoter`, 404), « Mes commandes » ; fixtures à 5 statuts via le workflow ; base `app_test` opérationnelle ; 121 tests OK. Correctif du compteur du panier inclus sur cette branche. Prochaine étape : étape 10 de `PLAN.md` (paiement factice), puis audit `auditeur-securite` obligatoire.
+- **2026-12-03 12:49** — Branche `feature/10-paiement`. Étape 10 de `PLAN.md` vérifiée et close (ADR 0006) : paiement factice derrière `PaymentGatewayInterface` (choix par `PAYMENT_GATEWAY`), `PaymentService` transactionnel et idempotent, garde `pay`, stock décrémenté et e-mail de confirmation après commit (Mailpit) ; audit de sécurité fait et corrigé (M1, B1, B2) ; 195 tests OK. Prochaine étape : étape 11 de `PLAN.md` (back-office EasyAdmin).
 
 ## À faire
 
@@ -17,6 +17,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - [x] Authentification + audit de sécurité — `dev-symfony` → `auditeur-securite` → `dev-symfony` / `devops` (vérifié 2026-12-02)
 - [x] Panier en session + composants Live + premiers tests — `architecte` → `dev-symfony` → `testeur` (vérifié 2026-12-02)
 - [x] Commande + workflow `order_process` + base de test + tests d'intégration / fonctionnels — `devops`, `architecte` → `dev-symfony` → `testeur` (vérifié 2026-12-02)
+- [x] Paiement factice + audit de sécurité — `architecte` → `dev-symfony` → `testeur` / `auditeur-securite` → `dev-symfony` (vérifié 2026-12-03)
 - [ ] Rédiger `docs/devops/docker-setup.md` et `docs/architecture/overview.md` — agent `redacteur-docs`
 - [ ] Mettre en place la CI GitHub Actions (préproduction)
 
@@ -41,7 +42,9 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Panier : en session uniquement (clé `app_cart`, `[uuid RFC 4122 => int]`), accès anonyme, prix relus en base, quantité 1 à `min(stock, 10)` plafonnée avec message, 50 lignes max, produit indisponible purgé avec message, pas de réservation de stock ; `Order` au statut `cart` = état transitoire créé puis passé à `pending_payment` dans la transaction de checkout (étape 9) — ADR 0004 (2026-12-02).
 
 - Workflow et checkout : `state_machine` `order_process` (places `App\Enum\OrderStatus::*`, transitions `checkout`, `pay`, `cancel` depuis cart/pending_payment, `ship`, `refund` depuis paid/shipped) ; `CheckoutService` transactionnel (relecture `HINT_REFRESH` sans verrou, le verrou `PESSIMISTIC_WRITE` est reporté sur `pay` à l'étape 10), empreinte du récapitulatif, panier vidé après commit ; `OrderVoter` propriétaire seul, refus en 404 ; fixtures par transitions, plus de commande `cart` — ADR 0005, aucune migration (2026-12-02).
+- Paiement factice : `PaymentGatewayInterface::createPaymentUrl()` (`FakePaymentGateway`), `PaymentService::complete(Order, PaymentResult): PaymentOutcome` transactionnel (verrou `PESSIMISTIC_WRITE` sur la commande puis sur les produits triés, idempotent : `AlreadyPaid`) ; garde `guard.pay` (stock / produit actif) ; abonné `completed.pay` = décrémentation + e-mail *préparé*, envoyé par `PaymentService` après le commit ; mailer synchrone (`message_bus: false`), `MAILER_FROM`, `null://null` en test ; fixtures : stock décrémenté, aucun e-mail ; CSRF `payment-<uuid>` ; routes `/commande/{id}/paiement[/simulation]` — ADR 0006, aucune migration (2026-12-03).
 - Base de test : `app_test` créée par `docker/mariadb/initdb/01-test-database.sh` (droits de `app` sur `app\_test%`), tests avec Foundry `ResetDatabase` + `Factories` (2026-12-02).
+- Passerelle de paiement : variable `PAYMENT_GATEWAY` obligatoire (fabrique `PaymentGatewayFactory`), `fake` uniquement dans `.env.dev` / `.env.test`, jamais de valeur par défaut dans `.env` (audit étape 10, M1) ; prénom / nom limités aux lettres, espaces, `-`, `'`, `.` (B1) ; limiteur d'inscription sur pool `array` en test (2026-12-03).
 - Mot de passe : 12 caractères minimum + `PasswordStrength` niveau WEAK (≥ 60 bits) — MEDIUM refusait quasiment tout mot de passe de 12-13 caractères ; choix humain « assouplir » (2026-12-02).
 
 ## Points ouverts
@@ -58,6 +61,6 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Sécurité (audit étape 7) : énumération de comptes à l'inscription seulement freinée (5/h/IP) — un flux avec vérification d'e-mail la supprimerait (schéma à modifier) ; CSP à concevoir avec AssetMapper / importmap ; en préprod : `trusted_proxies` / `trusted_hosts` (CSRF stateless basé sur Origin), cookie `secure`, secrets via `secrets:set`, jamais de fixtures, `APP_DEBUG=0` ; ajouter `#[IsGranted('ROLE_ADMIN')]` sur le futur DashboardController EasyAdmin.
 - `composer validate` signale l'absence de `name` / `description` (avertissement de publication, sans effet pour une application) — à compléter si l'on veut une sortie propre.
 - Tests du JavaScript des composants Live : curl ne les couvre pas (bug `data-loading` passé inaperçu à l'étape 8). Contrôle navigateur possible via Edge headless + `var/cdp/cdp.js` (`node.exe` Windows, port 9333), ou par l'humain ; à terme, tests `InteractsWithLiveComponents` (nécessitent la base `app_test`).
-- Étape 10 : verrou `PESSIMISTIC_WRITE` sur les produits avant `decreaseStock()` dans l'abonné `completed.pay` ; comportement si stock épuisé entre checkout et paiement ; les fixtures qui appliquent `pay` déclencheront décrémentation et e-mails (synchrone ou Messenger à trancher) ; remplacer la redirection post-checkout par la page de paiement factice.
-- Étape 11 : le workflow n'a pas de garde de rôle — restreindre `ship` / `refund` à `ROLE_ADMIN` dans EasyAdmin. Commandes `pending_payment` abandonnées : pas d'expiration automatique.
+- Étape 10 : close. Préprod : définir explicitement `PAYMENT_GATEWAY=fake` (sinon `EnvNotFoundException` sur les pages de paiement) et `MAILER_FROM`, réduire le délai SMTP (envoi synchrone) ; risques acceptés : échec CSRF avant contrôle d'accès (302 `/connexion`, B3) et stock exact dans le message de refus (I2). Concurrence vérifiée à la main uniquement.
+- Étape 11 : le workflow n'a pas de garde de rôle — restreindre `ship` / `refund` à `ROLE_ADMIN` dans EasyAdmin. Commandes `pending_payment` abandonnées : pas d'expiration automatique. `refund` ne remet pas le stock.
 - Tests : PHPUnit ~1 min (`ResetDatabase` par test) — `dama/doctrine-test-bundle` à proposer (`composer require --dev`, validation humaine). Un POST `/commande` à CSRF invalide renvoie 302 vers `/connexion` (pas 403).

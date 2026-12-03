@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<body style="font-family: Arial, Helvetica, sans-serif; color: #2b2118; max-width: 640px; margin: 0 auto; padding: 16px;">
+    <h1 style="font-size: 22px;">Commande n° {{ reference }}</h1>
+    <p>Bonjour {{ customerName }},</p>
+    <p>Votre paiement a été accepté. Merci pour votre commande !</p>
+
+    <table style="border-collapse: collapse; width: 100%;">
+        <thead>
+            <tr>
+                <th style="text-align: left; border-bottom: 1px solid #ccc; padding: 6px;">Article</th>
+                <th style="text-align: right; border-bottom: 1px solid #ccc; padding: 6px;">Prix unitaire</th>
+                <th style="text-align: right; border-bottom: 1px solid #ccc; padding: 6px;">Quantité</th>
+                <th style="text-align: right; border-bottom: 1px solid #ccc; padding: 6px;">Sous-total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for line in lines %}
+                <tr>
+                    <td style="padding: 6px;">{{ line.name }}</td>
+                    <td style="padding: 6px; text-align: right;">{{ line.unitPriceInCents|price }}</td>
+                    <td style="padding: 6px; text-align: right;">{{ line.quantity }}</td>
+                    <td style="padding: 6px; text-align: right;">{{ line.lineTotalInCents|price }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p style="font-size: 18px;">Total : <strong>{{ totalInCents|price }}</strong></p>
+    <p><a href="{{ orderUrl }}">Suivre ma commande</a></p>
+    <p style="font-size: 12px; color: #777;">Boutique de démonstration — aucun paiement réel n'a été effectué.</p>
+</body>
+</html>

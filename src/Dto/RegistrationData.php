@@ -23,12 +23,18 @@ use Symfony\Component\Validator\Constraints as Assert;
 )]
 final class RegistrationData
 {
+    /** Lettres Unicode, marques combinantes, espaces, tiret, apostrophes droite et typographique, point. */
+    private const NAME_PATTERN = '/^[\p{L}\p{M} .\'’-]+$/uD';
+    private const NAME_MESSAGE = 'Ce champ ne peut contenir que des lettres, espaces, tirets, apostrophes et points.';
+
     #[Assert\NotBlank(message: 'Veuillez saisir votre prénom.')]
     #[Assert\Length(max: 100, maxMessage: 'Le prénom ne peut pas dépasser {{ limit }} caractères.')]
+    #[Assert\Regex(pattern: self::NAME_PATTERN, message: self::NAME_MESSAGE)]
     public ?string $firstName = null;
 
     #[Assert\NotBlank(message: 'Veuillez saisir votre nom.')]
     #[Assert\Length(max: 100, maxMessage: 'Le nom ne peut pas dépasser {{ limit }} caractères.')]
+    #[Assert\Regex(pattern: self::NAME_PATTERN, message: self::NAME_MESSAGE)]
     public ?string $lastName = null;
 
     #[Assert\NotBlank(message: 'Veuillez saisir votre adresse e-mail.')]

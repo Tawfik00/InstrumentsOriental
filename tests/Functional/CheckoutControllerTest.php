@@ -109,7 +109,7 @@ final class CheckoutControllerTest extends WebTestCase
         self::assertSelectorTextContains('body', 'Votre panier est vide.');
     }
 
-    public function testLaConfirmationCreeLaCommandeEtRedirigeVersSonDetail(): void
+    public function testLaConfirmationCreeLaCommandeEtRedirigeVersLePaiement(): void
     {
         $client = static::createClient();
         $oud = ProductFactory::createOne(['name' => 'Oud de test', 'priceInCents' => 129000, 'stock' => 4]);
@@ -124,15 +124,15 @@ final class CheckoutControllerTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(302);
         self::assertMatchesRegularExpression(
-            '#^/compte/commandes/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$#',
+            '#^/commande/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/paiement$#',
             (string) $client->getResponse()->headers->get('Location'),
         );
 
         $client->followRedirect();
+        self::assertResponseRedirects();
+        $client->followRedirect();
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('body', 'En attente de paiement');
-        self::assertSelectorTextContains('body', 'Oud de test');
-        self::assertSelectorTextContains('body', 'Riq de test');
+        self::assertSelectorTextContains('body', 'Paiement sécurisé');
         self::assertMatchesRegularExpression('/1\s*580,00/u', (string) $client->getResponse()->getContent());
         self::assertSelectorTextContains('body', 'Commande n°');
         self::assertSame(1, $this->nombreDeCommandes());

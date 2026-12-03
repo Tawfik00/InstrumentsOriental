@@ -1,0 +1,15 @@
+Commande n° {{ reference }}
+
+Bonjour {{ customerName }},
+
+Votre paiement a été accepté. Merci pour votre commande !
+
+{% for line in lines %}
+- {{ line.name }} : {{ line.quantity }} x {{ line.unitPriceInCents|price }} = {{ line.lineTotalInCents|price }}
+{% endfor %}
+
+Total : {{ totalInCents|price }}
+
+Suivre ma commande : {{ orderUrl }}
+
+Boutique de démonstration — aucun paiement réel n'a été effectué.

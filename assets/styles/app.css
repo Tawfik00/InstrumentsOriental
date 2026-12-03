@@ -154,3 +154,7 @@ button.button { border: 0; font: inherit; cursor: pointer; }
 .cart-table__qty span { display: inline-block; min-inline-size: 2rem; text-align: center; }
 .cart-total { font-size: 1.3rem; text-align: end; }
 .cart-actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: flex-end; }
+
+/* Passerelle de paiement factice */
+.fake-gateway__banner { font-weight: 700; text-align: center; }
+.fake-gateway__actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1.5rem; }

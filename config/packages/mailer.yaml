@@ -1,3 +1,5 @@
 framework:
     mailer:
         dsn: '%env(MAILER_DSN)%'
+        # Envoi synchrone (sans Messenger) : l'e-mail de confirmation est envoyé après le commit (ADR 0006).
+        message_bus: false

@@ -20,7 +20,8 @@ use Zenstruck\Foundry\Story;
  *
  * Commandes : cinq commandes aux statuts variés (expédiée, en attente de paiement,
  * annulée, remboursée, payée), obtenus uniquement par transitions du workflow
- * `order_process` (aucun appel à setStatus()).
+ * `order_process` (aucun appel à setStatus()). Les commandes payées décrémentent le stock de démo
+ * (abonné `completed.pay`) mais n'envoient aucun e-mail (ADR 0006).
  */
 #[AsFixture(name: 'main')]
 final class AppStory extends Story
