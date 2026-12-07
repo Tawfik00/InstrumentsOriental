@@ -128,11 +128,11 @@ final class OrderProcessTest extends KernelTestCase
         $this->appliquer($commande, $prealables);
         $statutAvant = $commande->getStatus();
 
-        self::assertFalse($this->workflow->can($commande, $transition), sprintf('La transition « %s » ne devrait pas être possible depuis « %s ».', $transition, $statutAvant->value));
+        self::assertFalse($this->workflow->can($commande, $transition), \sprintf('La transition « %s » ne devrait pas être possible depuis « %s ».', $transition, $statutAvant->value));
 
         try {
             $this->workflow->apply($commande, $transition);
-            self::fail(sprintf('La transition « %s » aurait dû être refusée.', $transition));
+            self::fail(\sprintf('La transition « %s » aurait dû être refusée.', $transition));
         } catch (\Symfony\Component\Workflow\Exception\LogicException) {
             // refus attendu
         }
@@ -193,6 +193,7 @@ final class OrderProcessTest extends KernelTestCase
 
         $this->workflow->apply($commande, 'checkout');
 
+        // @phpstan-ignore staticMethod.impossibleType (le workflow modifie $commande par effet de bord)
         self::assertInstanceOf(\DateTimeImmutable::class, $commande->getUpdatedAt(), 'updatedAt doit être renseigné après une transition.');
     }
 

@@ -78,6 +78,6 @@ class OrderAdminService
             'reference' => $order->getReference(),
         ]);
 
-        return sprintf('Commande %s : statut passé à « %s ».', $order->getReference(), $order->getStatus()->label());
+        return \sprintf('Commande %s : statut passé à « %s ».', $order->getReference(), $order->getStatus()->label());
     }
 }

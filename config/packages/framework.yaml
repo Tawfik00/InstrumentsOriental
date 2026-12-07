@@ -15,6 +15,16 @@ framework:
             limit: 5
             interval: '1 hour'
 
+        # Freine les abus de la commande et du paiement factice (clé : identifiant de l'utilisateur).
+        checkout:
+            policy: 'sliding_window'
+            limit: 10
+            interval: '1 hour'
+        payment:
+            policy: 'sliding_window'
+            limit: 30
+            interval: '1 hour'
+
 when@test:
     framework:
         test: true
@@ -23,3 +33,7 @@ when@test:
         rate_limiter:
             registration:
                 cache_pool: cache.rate_limiter_test
+            checkout:
+                cache_pool: cache.rate_limiter_persistent_test
+            payment:
+                cache_pool: cache.rate_limiter_persistent_test

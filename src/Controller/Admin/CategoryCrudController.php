@@ -16,6 +16,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * Suppression désactivée : la clé étrangère des produits est en RESTRICT.
+ *
+ * @extends AbstractCrudController<Category>
  */
 #[IsGranted('ROLE_ADMIN')]
 final class CategoryCrudController extends AbstractCrudController

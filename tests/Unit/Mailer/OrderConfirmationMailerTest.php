@@ -113,7 +113,7 @@ final class OrderConfirmationMailerTest extends TestCase
         self::assertSame(258000, $contexte['totalInCents']);
         self::assertSame([['name' => 'Oud de test', 'quantity' => 2, 'unitPriceInCents' => 129000, 'lineTotalInCents' => 258000]], $contexte['lines']);
         array_walk_recursive($contexte, static function (mixed $valeur): void {
-            self::assertTrue(is_scalar($valeur), 'Le contexte ne doit contenir aucune entité ni objet.');
+            self::assertTrue(\is_scalar($valeur), 'Le contexte ne doit contenir aucune entité ni objet.');
         });
     }
 }

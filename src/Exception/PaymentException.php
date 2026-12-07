@@ -21,7 +21,7 @@ final class PaymentException extends \DomainException
 
     public static function refused(string $reason): self
     {
-        return new self(sprintf('Paiement impossible : %s Vous pouvez annuler la commande depuis la page de paiement.', $reason));
+        return new self(\sprintf('Paiement impossible : %s Vous pouvez annuler la commande depuis la page de paiement.', $reason));
     }
 
     public static function stockChanged(): self

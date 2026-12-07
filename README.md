@@ -34,6 +34,13 @@ Oud, Qanûn,Ney, Derbouka, Daf ou bendir, Riq, Duduk
 
 - [Conversation utilisateur/Claude](CONVERSATION.md)
 
+## Documentation
+
+- [Vue d'ensemble de l'architecture](docs/architecture/overview.md) : stack, couches, parcours, workflow de commande, sécurité, tests.
+- [Schéma de la base de données](docs/architecture/database-schema.md).
+- [Décisions d'architecture (ADR 0001 à 0006)](docs/architecture/decisions/).
+- [Stack Docker de dev](docs/devops/docker-setup.md) : services, variables `DOCKER_*`, premier démarrage, comptes de démo, dépannage.
+
 ## Prérequis à installer
 
 [Prérequis à installer pour le projet](PREREQUIS.md)

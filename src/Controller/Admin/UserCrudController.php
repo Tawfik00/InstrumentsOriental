@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller\Admin;
 
 use App\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -14,7 +15,6 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -23,6 +23,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  * Le mot de passe n'est ni affiché ni éditable (champ absent du CRUD).
  * Garde-fou : un administrateur ne peut pas retirer son propre ROLE_ADMIN.
  * Les autres champs sont affichés en lecture seule dans le formulaire.
+ *
+ * @extends AbstractCrudController<User>
  */
 #[IsGranted('ROLE_ADMIN')]
 final class UserCrudController extends AbstractCrudController

@@ -24,6 +24,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 /**
  * Commandes en lecture seule : le statut ne change que par les transitions du workflow
  * `order_process` (voir OrderTransitionController), jamais par un formulaire.
+ *
+ * @extends AbstractCrudController<Order>
  */
 #[IsGranted('ROLE_ADMIN')]
 final class OrderCrudController extends AbstractCrudController

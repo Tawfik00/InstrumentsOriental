@@ -12,7 +12,7 @@ final class OrderStatusTest extends TestCase
     public function testChaqueStatutADeLibelleNonVide(): void
     {
         foreach (OrderStatus::cases() as $statut) {
-            self::assertNotSame('', trim($statut->label()), sprintf('Le statut « %s » doit avoir un libellé.', $statut->value));
+            self::assertNotSame('', trim($statut->label()), \sprintf('Le statut « %s » doit avoir un libellé.', $statut->value));
         }
     }
 

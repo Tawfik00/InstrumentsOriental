@@ -54,7 +54,7 @@ final class RegistrationNameTest extends WebTestCase
             $erreurs = $validateur->validate($donnees);
             $surChamp = array_filter(iterator_to_array($erreurs), static fn ($e) => $e->getPropertyPath() === $champ);
 
-            self::assertSame($valide, 0 === \count($surChamp), sprintf('%s = %s', $champ, $valeur));
+            self::assertSame($valide, 0 === \count($surChamp), \sprintf('%s = %s', $champ, $valeur));
         }
     }
 

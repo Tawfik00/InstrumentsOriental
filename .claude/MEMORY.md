@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-03 13:19** — Branche `feature/11-back-office`. Étape 11 de `PLAN.md` vérifiée et close : back-office EasyAdmin `/admin` (ROLE_ADMIN) — Produits, Catégories, Utilisateurs (rôles seulement, garde-fou sur son propre rôle), Commandes en lecture seule avec transitions `ship` / `refund` / `cancel` en POST + CSRF via `OrderAdminService` ; 219 tests OK. Prochaine étape : étape 12 de `PLAN.md` (qualité, audit complet, documentation).
+- **2026-12-07 10:57** — Branche `feature/12-qualite`. Étape 12 de `PLAN.md` vérifiée et close : PHPStan niveau 6, PHP-CS-Fixer, DAMA (tests ~10 s), PCOV (89,8 %) ; 257 tests ; audit complet corrigé (M1 oracle temporel, M2 Docker en 127.0.0.1, M3 limiteurs commande/paiement, B1-B3) ; bug du filtre par catégorie corrigé ; docs `overview.md` et `docker-setup.md`. Prochaine étape : étape 13 de `PLAN.md` (CI GitHub Actions + préproduction), suivre la checklist préprod des Points ouverts.
 
 ## À faire
 
@@ -19,7 +19,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - [x] Commande + workflow `order_process` + base de test + tests d'intégration / fonctionnels — `devops`, `architecte` → `dev-symfony` → `testeur` (vérifié 2026-12-02)
 - [x] Paiement factice + audit de sécurité — `architecte` → `dev-symfony` → `testeur` / `auditeur-securite` → `dev-symfony` (vérifié 2026-12-03)
 - [x] Back-office EasyAdmin — `admin-crud` → `dev-symfony` (vérifié 2026-12-03)
-- [ ] Rédiger `docs/devops/docker-setup.md` et `docs/architecture/overview.md` — agent `redacteur-docs`
+- [x] Qualité, audit complet, documentation (`overview.md`, `docker-setup.md`) — étape 12 (vérifié 2026-12-07)
 - [ ] Mettre en place la CI GitHub Actions (préproduction)
 
 ## Décisions
@@ -47,6 +47,8 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Base de test : `app_test` créée par `docker/mariadb/initdb/01-test-database.sh` (droits de `app` sur `app\_test%`), tests avec Foundry `ResetDatabase` + `Factories` (2026-12-02).
 - Passerelle de paiement : variable `PAYMENT_GATEWAY` obligatoire (fabrique `PaymentGatewayFactory`), `fake` uniquement dans `.env.dev` / `.env.test`, jamais de valeur par défaut dans `.env` (audit étape 10, M1) ; prénom / nom limités aux lettres, espaces, `-`, `'`, `.` (B1) ; limiteur d'inscription sur pool `array` en test (2026-12-03).
 - Back-office : EasyAdmin 5 (`MenuItem::linkTo(Fqcn)`), suppression désactivée pour produits / catégories / utilisateurs, création d'utilisateur désactivée ; commandes en lecture seule, transitions admin `ship` / `refund` / `cancel` par `POST /admin/commandes/{id}/transition/{t}` + CSRF par commande et transition ; pas de garde de rôle dans le workflow (restriction au contrôleur, fixtures CLI) ; **pas de remise en stock au remboursement** (ajustement manuel) ; pas de slug produit (URL par UUID) ; image ≤ 2 Mo (2026-12-03).
+- Outillage qualité (choix humain) : PHPStan niveau 6 (`phpstan.dist.neon`, sans baseline, nécessite `cache:warmup` dev), PHP-CS-Fixer `@Symfony` + risky, `dama/doctrine-test-bundle`, PCOV désactivé par défaut ; scripts `composer phpstan`, `cs:check`, `cs:fix` (2026-12-07).
+- Sécurité étape 12 : limiteurs par utilisateur `checkout` 10/h et `payment` 30/h (`UserActionRateLimiter`, pool filesystem en test car les pools array sont réinitialisés à chaque requête) ; session sans hash (`User::__serialize()` CRC32C) ; images ≤ 4000×4000 ; ports Docker sur 127.0.0.1, phpMyAdmin en compte `app`, Mailpit épinglé v1.34.0 (2026-12-07).
 - Mot de passe : 12 caractères minimum + `PasswordStrength` niveau WEAK (≥ 60 bits) — MEDIUM refusait quasiment tout mot de passe de 12-13 caractères ; choix humain « assouplir » (2026-12-02).
 
 ## Points ouverts
@@ -54,7 +56,6 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Traduction en arabe : écriture de droite à gauche (RTL) à prévoir dans les gabarits Twig et la feuille de style le moment venu (étape « Plus tard » de `PLAN.md`).
 - `README.md` : la ligne `[VOTRE CHOIX]` subsiste sous la liste des instruments (à retirer par l'humain).
 - Base de test `app_test` : résolu (étape 9). `OrderItemFactory` toujours non exercée par la story.
-- Port 3306 publié sur l'hôte et image `axllent/mailpit:latest` non épinglée : à confirmer ou resserrer.
 - Branches numérotées avec un cran d'avance sur `PLAN.md` (`feature/04-install-bundles` = étape 3) : se fier au numéro d'étape du plan.
 - Catalogue : image de repli `assets/images/placeholder.svg` non vérifiée de bout en bout (aucun produit sans image en démo) ; `console.log` d'origine dans `assets/app.js` à retirer.
 - Nommage des branches : éviter accents et tiret long (`feature/05—Données-de-démo`) — préférer `feature/NN-nom-simple`.
@@ -62,7 +63,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Crédits photos : les licences CC BY-SA demandent de citer auteur et licence là où les images sont diffusées — prévoir une page « Crédits » (ou un lien en pied de page) reprenant `fixtures/images/CREDITS.md` avant la préproduction.
 - Sécurité (audit étape 7) : énumération de comptes à l'inscription seulement freinée (5/h/IP) — un flux avec vérification d'e-mail la supprimerait (schéma à modifier) ; CSP à concevoir avec AssetMapper / importmap ; en préprod : `trusted_proxies` / `trusted_hosts` (CSRF stateless basé sur Origin), cookie `secure`, secrets via `secrets:set`, jamais de fixtures, `APP_DEBUG=0` ; ajouter `#[IsGranted('ROLE_ADMIN')]` sur le futur DashboardController EasyAdmin.
 - `composer validate` signale l'absence de `name` / `description` (avertissement de publication, sans effet pour une application) — à compléter si l'on veut une sortie propre.
-- Tests du JavaScript des composants Live : curl ne les couvre pas (bug `data-loading` passé inaperçu à l'étape 8). Contrôle navigateur possible via Edge headless + `var/cdp/cdp.js` (`node.exe` Windows, port 9333), ou par l'humain ; à terme, tests `InteractsWithLiveComponents` (nécessitent la base `app_test`).
+- Tests navigateur : composants Live couverts par `InteractsWithLiveComponents` ; contrôle réel possible via Edge headless + `var/cdp/cart.js` (`node.exe` Windows, port 9333).
 - Étape 10 : close. Préprod : définir explicitement `PAYMENT_GATEWAY=fake` (sinon `EnvNotFoundException` sur les pages de paiement) et `MAILER_FROM`, réduire le délai SMTP (envoi synchrone) ; risques acceptés : échec CSRF avant contrôle d'accès (302 `/connexion`, B3) et stock exact dans le message de refus (I2). Concurrence vérifiée à la main uniquement.
 - Commandes `pending_payment` abandonnées : pas d'expiration automatique (annulation manuelle dans le back-office). Un CSRF invalide sur une transition admin renvoie 302 `/connexion` (comme le reste).
-- Tests : PHPUnit ~1 min (`ResetDatabase` par test) — `dama/doctrine-test-bundle` à proposer (`composer require --dev`, validation humaine). Un POST `/commande` à CSRF invalide renvoie 302 vers `/connexion` (pas 403).
+- Checklist préprod (audit étape 12) : `APP_ENV=prod`/`APP_DEBUG=0`, `composer install --no-dev -o`, `dump-env`, `asset-map:compile` ; `APP_SECRET` propre via `secrets:set` ; `trusted_proxies` / `trusted_hosts`, vérifier `getClientIp()` et `isSecure()` ; HTTPS + HSTS, CSP Report-Only ; `display_errors=Off`, opcache sans validate_timestamps, umask 0022 (B4) ; ni phpMyAdmin ni Mailpit publics, MariaDB non publiée ; pas de fixtures ni de comptes `password`, commande/procédure de création d'admin ; `PAYMENT_GATEWAY` explicite + e-mails vers un puits ou auth basique globale si `fake` ; délai SMTP court ; CI avec `composer audit`, `importmap:audit`, PHPStan, CS, PHPUnit ; contrôles curl post-déploiement ; page Crédits photos. Restent aussi I1 (miniatures jamais purgées) et I5 (double commande possible sans impact financier).

@@ -10,6 +10,7 @@ use App\Entity\User;
 use App\Factory\OrderFactory;
 use App\Factory\ProductFactory;
 use App\Factory\UserFactory;
+use App\Service\UserActionRateLimiter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -388,6 +389,7 @@ final class PaymentControllerTest extends WebTestCase
             'paid' => $fabrique->paid(),
             'shipped' => $fabrique->shipped(),
             'cancelled' => $fabrique->cancelled(),
+            default => throw new \InvalidArgumentException(\sprintf('Statut de test inconnu : %s', $statut)),
         };
         $commande = $commande->create();
         $client->loginUser($utilisateur);
@@ -425,6 +427,7 @@ final class PaymentControllerTest extends WebTestCase
             'shipped' => $fabrique->shipped(),
             'cancelled' => $fabrique->cancelled(),
             'refunded' => $fabrique->refunded(),
+            default => throw new \InvalidArgumentException(\sprintf('Statut de test inconnu : %s', $statut)),
         };
         $commande = $commande->create();
         $client->loginUser($utilisateur);
@@ -433,5 +436,24 @@ final class PaymentControllerTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertCount($present ? 1 : 0, $client->getCrawler()->filter('a[href="'.$this->url($commande).'"]'));
+    }
+
+    public function testLeLimiteurDePaiementRefuseAuDelaDeTrenteTentativesParHeure(): void
+    {
+        [$client, $utilisateur, , , $commande] = $this->scenario();
+        $client->disableReboot();
+        $formulaire = $this->lireFormulaireDePaiement($client, $commande);
+
+        $limiteur = self::getContainer()->get(UserActionRateLimiter::class);
+        for ($i = 0; $i < 30; ++$i) {
+            self::assertTrue($limiteur->consumePayment($utilisateur));
+        }
+
+        $client->request('POST', $this->url($commande, '/simulation'), $formulaire + ['outcome' => 'succeeded']);
+
+        self::assertResponseRedirects($this->urlCommande($commande));
+        $client->followRedirect();
+        self::assertSelectorTextContains('body', 'Trop de tentatives, réessayez plus tard.');
+        self::assertSame('pending_payment', $this->statut($commande), 'Aucun effet sur la commande.');
     }
 }

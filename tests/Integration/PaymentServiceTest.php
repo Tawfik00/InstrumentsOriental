@@ -133,6 +133,7 @@ final class PaymentServiceTest extends KernelTestCase
             'refunded' => $fabrique->refunded(),
             'cancelled' => $fabrique->cancelled(),
             'cart' => $fabrique,
+            default => throw new \InvalidArgumentException(\sprintf('Statut de test inconnu : %s', $statut)),
         };
         $commande = $fabrique->create();
         $stockAvant = $this->stock($produit);
@@ -269,7 +270,7 @@ final class PaymentServiceTest extends KernelTestCase
             'workflow.order_process.completed.pay',
             static function (): void {
                 throw new LockWaitTimeoutException(new class('Lock wait timeout exceeded') extends \Exception implements DriverException {
-                    public function getSQLState(): ?string
+                    public function getSQLState(): string
                     {
                         return 'HY000';
                     }

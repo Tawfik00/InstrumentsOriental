@@ -44,7 +44,7 @@ final class OrderWorkflowGuardSubscriber
 
             if (null === $product || !$product->isActive()) {
                 $event->addTransitionBlocker(new TransitionBlocker(
-                    sprintf('« %s » n\'est plus disponible.', $item->getProductName()),
+                    \sprintf('« %s » n\'est plus disponible.', $item->getProductName()),
                     'product_unavailable',
                 ));
 
@@ -53,7 +53,7 @@ final class OrderWorkflowGuardSubscriber
 
             if ($product->getStock() < $item->getQuantity()) {
                 $event->addTransitionBlocker(new TransitionBlocker(
-                    sprintf('Stock insuffisant pour « %s » : %d demandé(s), %d disponible(s).', $item->getProductName(), $item->getQuantity(), $product->getStock()),
+                    \sprintf('Stock insuffisant pour « %s » : %d demandé(s), %d disponible(s).', $item->getProductName(), $item->getQuantity(), $product->getStock()),
                     'insufficient_stock',
                 ));
             }

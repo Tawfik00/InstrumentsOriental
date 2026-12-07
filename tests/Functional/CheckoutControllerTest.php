@@ -6,6 +6,7 @@ namespace App\Tests\Functional;
 
 use App\Factory\ProductFactory;
 use App\Factory\UserFactory;
+use App\Service\UserActionRateLimiter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Zenstruck\Foundry\Test\Factories;
@@ -211,5 +212,27 @@ final class CheckoutControllerTest extends WebTestCase
         $client->followRedirect();
         self::assertSelectorTextContains('body', 'Votre panier a été modifié');
         self::assertSame(0, $this->nombreDeCommandes());
+    }
+
+    public function testLeLimiteurDeCommandeRefuseAuDelaDeDixTentativesParHeure(): void
+    {
+        $client = static::createClient();
+        $client->disableReboot();
+        $utilisateur = UserFactory::createOne();
+        $produit = ProductFactory::createOne(['stock' => 5]);
+        $this->connecterAvecPanier($client, $utilisateur, [$produit->getId()->toRfc4122() => 1]);
+        $formulaire = $this->lireFormulaireDeConfirmation($client);
+
+        $limiteur = self::getContainer()->get(UserActionRateLimiter::class);
+        for ($i = 0; $i < 10; ++$i) {
+            self::assertTrue($limiteur->consumeCheckout($utilisateur));
+        }
+
+        $client->request('POST', '/commande', $formulaire);
+
+        self::assertResponseRedirects('/panier');
+        $client->followRedirect();
+        self::assertSelectorTextContains('body', 'Trop de tentatives, réessayez plus tard.');
+        self::assertSame(0, $this->nombreDeCommandes(), 'Aucune commande ne doit être créée.');
     }
 }

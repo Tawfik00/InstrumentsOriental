@@ -23,7 +23,7 @@ final class PaymentGatewayFactory
     {
         return match ($name) {
             self::FAKE => $this->fakeGateway,
-            default => throw new \InvalidArgumentException(sprintf('Passerelle de paiement inconnue « %s » (PAYMENT_GATEWAY) : valeurs acceptées : %s.', $name, self::FAKE)),
+            default => throw new \InvalidArgumentException(\sprintf('Passerelle de paiement inconnue « %s » (PAYMENT_GATEWAY) : valeurs acceptées : %s.', $name, self::FAKE)),
         };
     }
 }

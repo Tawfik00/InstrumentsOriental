@@ -11,12 +11,12 @@ final class OrderAdminException extends \DomainException
 {
     public static function notAllowed(string $transition): self
     {
-        return new self(sprintf('La transition « %s » n\'est pas autorisée depuis le back-office.', $transition));
+        return new self(\sprintf('La transition « %s » n\'est pas autorisée depuis le back-office.', $transition));
     }
 
     public static function impossible(string $label, string $statusLabel): self
     {
-        return new self(sprintf('Action « %s » impossible : la commande est au statut « %s ».', $label, $statusLabel));
+        return new self(\sprintf('Action « %s » impossible : la commande est au statut « %s ».', $label, $statusLabel));
     }
 
     public static function retry(): self

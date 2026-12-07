@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Payment;
 
+use App\Entity\Order;
+use App\Entity\User;
 use App\Payment\FakePaymentGateway;
 use App\Payment\PaymentOutcome;
 use App\Payment\PaymentResult;
-use App\Entity\Order;
-use App\Entity\User;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 

@@ -27,6 +27,8 @@ class Product
     #[ORM\ManyToOne(targetEntity: Category::class, inversedBy: 'products')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'RESTRICT')]
     #[Assert\NotNull]
+    // Null tant que le formulaire n'est pas soumis (la colonne, elle, est obligatoire).
+    // @phpstan-ignore doctrine.associationType
     private ?Category $category = null;
 
     #[ORM\Column(type: Types::STRING, length: 150)]
@@ -55,6 +57,12 @@ class Product
     #[Assert\Image(
         maxSize: '2M',
         mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
+        maxWidth: 4000,
+        maxHeight: 4000,
+        detectCorrupted: true,
+        maxWidthMessage: 'L\'image est trop large ({{ width }} px) : {{ max_width }} px au maximum.',
+        maxHeightMessage: 'L\'image est trop haute ({{ height }} px) : {{ max_height }} px au maximum.',
+        corruptedMessage: 'Le fichier image est corrompu ou illisible.',
     )]
     private ?File $imageFile = null;
 
@@ -154,7 +162,7 @@ class Product
         }
 
         if ($quantity > $this->stock) {
-            throw new \DomainException(sprintf('Stock insuffisant pour « %s » : %d demandé(s), %d disponible(s).', $this->name, $quantity, $this->stock));
+            throw new \DomainException(\sprintf('Stock insuffisant pour « %s » : %d demandé(s), %d disponible(s).', $this->name, $quantity, $this->stock));
         }
 
         $this->stock -= $quantity;
