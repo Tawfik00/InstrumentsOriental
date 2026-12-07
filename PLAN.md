@@ -132,8 +132,9 @@ Ces choix bloquaient la suite du projet (modèle de données, fixtures, textes) 
 
 **Agent :** `admin-crud` (Haiku), `dev-symfony` si logique métier
 
-- [ ] Dashboard + CRUD `Product` (upload d'image via Vich), `User`, `Order` (lecture seule + transitions de workflow).
-- [ ] Accès réservé à `ROLE_ADMIN`.
+- [x] Dashboard + CRUD `Product` (upload d'image via Vich), `User`, `Order` (lecture seule + transitions de workflow).
+- [x] Accès réservé à `ROLE_ADMIN`.
+- Vérifié le 2026-12-03 : `/admin` (anonyme 302, client 403, admin 200) ; CRUD Produits / Catégories / Utilisateurs (rôles seulement, garde-fou sur son propre `ROLE_ADMIN`) ; Commandes en lecture seule, transitions `ship` / `refund` / `cancel` en POST + CSRF via le workflow ; 219 tests OK.
 
 ## Étape 12 — Qualité, sécurité et documentation
 
