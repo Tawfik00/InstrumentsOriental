@@ -1,0 +1,18 @@
+{% set order = entity.instance %}
+{% set labels = constant('App\\Service\\OrderAdminService::TRANSITIONS') %}
+<div class="d-flex flex-wrap gap-2">
+    {% set hasAction = false %}
+    {% for transition, label in labels %}
+        {% if workflow_can(order, transition, 'order_process') and (transition != 'cancel' or order.status.value == 'pending_payment') %}
+            {% set hasAction = true %}
+            <form method="post" action="{{ path('admin_order_transition', {id: order.id.toRfc4122, transition: transition}) }}"
+                  {% if transition != 'ship' %}onsubmit="return confirm('Confirmer : {{ label|e('js') }} ?');"{% endif %}>
+                <input type="hidden" name="_token" value="{{ csrf_token('admin-order-' ~ order.id.toRfc4122 ~ '-' ~ transition) }}">
+                <button type="submit" class="btn {{ transition == 'ship' ? 'btn-primary' : 'btn-secondary' }}">{{ label }}</button>
+            </form>
+        {% endif %}
+    {% endfor %}
+    {% if not hasAction %}
+        <span class="text-muted">Aucune action disponible pour ce statut.</span>
+    {% endif %}
+</div>

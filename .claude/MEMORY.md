@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-03 12:49** — Branche `feature/10-paiement`. Étape 10 de `PLAN.md` vérifiée et close (ADR 0006) : paiement factice derrière `PaymentGatewayInterface` (choix par `PAYMENT_GATEWAY`), `PaymentService` transactionnel et idempotent, garde `pay`, stock décrémenté et e-mail de confirmation après commit (Mailpit) ; audit de sécurité fait et corrigé (M1, B1, B2) ; 195 tests OK. Prochaine étape : étape 11 de `PLAN.md` (back-office EasyAdmin).
+- **2026-12-03 13:19** — Branche `feature/11-back-office`. Étape 11 de `PLAN.md` vérifiée et close : back-office EasyAdmin `/admin` (ROLE_ADMIN) — Produits, Catégories, Utilisateurs (rôles seulement, garde-fou sur son propre rôle), Commandes en lecture seule avec transitions `ship` / `refund` / `cancel` en POST + CSRF via `OrderAdminService` ; 219 tests OK. Prochaine étape : étape 12 de `PLAN.md` (qualité, audit complet, documentation).
 
 ## À faire
 
@@ -18,6 +18,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - [x] Panier en session + composants Live + premiers tests — `architecte` → `dev-symfony` → `testeur` (vérifié 2026-12-02)
 - [x] Commande + workflow `order_process` + base de test + tests d'intégration / fonctionnels — `devops`, `architecte` → `dev-symfony` → `testeur` (vérifié 2026-12-02)
 - [x] Paiement factice + audit de sécurité — `architecte` → `dev-symfony` → `testeur` / `auditeur-securite` → `dev-symfony` (vérifié 2026-12-03)
+- [x] Back-office EasyAdmin — `admin-crud` → `dev-symfony` (vérifié 2026-12-03)
 - [ ] Rédiger `docs/devops/docker-setup.md` et `docs/architecture/overview.md` — agent `redacteur-docs`
 - [ ] Mettre en place la CI GitHub Actions (préproduction)
 
@@ -45,6 +46,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Paiement factice : `PaymentGatewayInterface::createPaymentUrl()` (`FakePaymentGateway`), `PaymentService::complete(Order, PaymentResult): PaymentOutcome` transactionnel (verrou `PESSIMISTIC_WRITE` sur la commande puis sur les produits triés, idempotent : `AlreadyPaid`) ; garde `guard.pay` (stock / produit actif) ; abonné `completed.pay` = décrémentation + e-mail *préparé*, envoyé par `PaymentService` après le commit ; mailer synchrone (`message_bus: false`), `MAILER_FROM`, `null://null` en test ; fixtures : stock décrémenté, aucun e-mail ; CSRF `payment-<uuid>` ; routes `/commande/{id}/paiement[/simulation]` — ADR 0006, aucune migration (2026-12-03).
 - Base de test : `app_test` créée par `docker/mariadb/initdb/01-test-database.sh` (droits de `app` sur `app\_test%`), tests avec Foundry `ResetDatabase` + `Factories` (2026-12-02).
 - Passerelle de paiement : variable `PAYMENT_GATEWAY` obligatoire (fabrique `PaymentGatewayFactory`), `fake` uniquement dans `.env.dev` / `.env.test`, jamais de valeur par défaut dans `.env` (audit étape 10, M1) ; prénom / nom limités aux lettres, espaces, `-`, `'`, `.` (B1) ; limiteur d'inscription sur pool `array` en test (2026-12-03).
+- Back-office : EasyAdmin 5 (`MenuItem::linkTo(Fqcn)`), suppression désactivée pour produits / catégories / utilisateurs, création d'utilisateur désactivée ; commandes en lecture seule, transitions admin `ship` / `refund` / `cancel` par `POST /admin/commandes/{id}/transition/{t}` + CSRF par commande et transition ; pas de garde de rôle dans le workflow (restriction au contrôleur, fixtures CLI) ; **pas de remise en stock au remboursement** (ajustement manuel) ; pas de slug produit (URL par UUID) ; image ≤ 2 Mo (2026-12-03).
 - Mot de passe : 12 caractères minimum + `PasswordStrength` niveau WEAK (≥ 60 bits) — MEDIUM refusait quasiment tout mot de passe de 12-13 caractères ; choix humain « assouplir » (2026-12-02).
 
 ## Points ouverts
@@ -62,5 +64,5 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - `composer validate` signale l'absence de `name` / `description` (avertissement de publication, sans effet pour une application) — à compléter si l'on veut une sortie propre.
 - Tests du JavaScript des composants Live : curl ne les couvre pas (bug `data-loading` passé inaperçu à l'étape 8). Contrôle navigateur possible via Edge headless + `var/cdp/cdp.js` (`node.exe` Windows, port 9333), ou par l'humain ; à terme, tests `InteractsWithLiveComponents` (nécessitent la base `app_test`).
 - Étape 10 : close. Préprod : définir explicitement `PAYMENT_GATEWAY=fake` (sinon `EnvNotFoundException` sur les pages de paiement) et `MAILER_FROM`, réduire le délai SMTP (envoi synchrone) ; risques acceptés : échec CSRF avant contrôle d'accès (302 `/connexion`, B3) et stock exact dans le message de refus (I2). Concurrence vérifiée à la main uniquement.
-- Étape 11 : le workflow n'a pas de garde de rôle — restreindre `ship` / `refund` à `ROLE_ADMIN` dans EasyAdmin. Commandes `pending_payment` abandonnées : pas d'expiration automatique. `refund` ne remet pas le stock.
+- Commandes `pending_payment` abandonnées : pas d'expiration automatique (annulation manuelle dans le back-office). Un CSRF invalide sur une transition admin renvoie 302 `/connexion` (comme le reste).
 - Tests : PHPUnit ~1 min (`ResetDatabase` par test) — `dama/doctrine-test-bundle` à proposer (`composer require --dev`, validation humaine). Un POST `/commande` à CSRF invalide renvoie 302 vers `/connexion` (pas 403).
