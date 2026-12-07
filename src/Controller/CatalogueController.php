@@ -49,7 +49,7 @@ final class CatalogueController extends AbstractController
     private function renderList(?Category $category, CatalogueQuery $query): Response
     {
         $paginator = $this->productRepository->findActivePaginated($category, $query->page, self::PER_PAGE);
-        $pages = max(1, (int) ceil(count($paginator) / self::PER_PAGE));
+        $pages = max(1, (int) ceil(\count($paginator) / self::PER_PAGE));
 
         if ($query->page > $pages) {
             throw $this->createNotFoundException();

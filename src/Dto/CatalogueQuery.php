@@ -13,6 +13,7 @@ final readonly class CatalogueQuery
 {
     public function __construct(
         #[Assert\Positive]
+        #[Assert\LessThanOrEqual(10000)]
         public int $page = 1,
     ) {
     }

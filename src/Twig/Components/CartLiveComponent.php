@@ -54,9 +54,20 @@ final class CartLiveComponent
     }
 
     #[LiveAction]
-    public function updateQuantity(#[LiveArg] string $productId, #[LiveArg] int $quantity): void
+    public function updateQuantity(#[LiveArg] string $productId, #[LiveArg] mixed $quantity): void
     {
-        $this->run(fn () => $this->cartService->setQuantity($productId, $quantity));
+        // Valeur reçue du navigateur, donc non fiable : non entière ou hors de la plage int => ignorée avec message.
+        $valid = \is_int($quantity) || \is_string($quantity) ? filter_var($quantity, \FILTER_VALIDATE_INT) : false;
+
+        if (false === $valid) {
+            $this->message = 'Quantité invalide.';
+            $this->error = true;
+            $this->emit('cart:updated');
+
+            return;
+        }
+
+        $this->run(fn () => $this->cartService->setQuantity($productId, $valid));
     }
 
     #[LiveAction]

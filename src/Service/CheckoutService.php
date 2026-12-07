@@ -80,7 +80,10 @@ class CheckoutService
             try {
                 $this->orderProcess->apply($order, 'checkout');
             } catch (NotEnabledTransitionException $e) {
-                $blocker = $e->getTransitionBlockerList()->getIterator()->current();
+                $blocker = null;
+                foreach ($e->getTransitionBlockerList() as $blocker) {
+                    break;
+                }
 
                 throw CheckoutException::transitionRefused($blocker?->getMessage() ?? 'transition refusée.');
             }

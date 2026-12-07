@@ -92,9 +92,9 @@ final class AppStoryTest extends KernelTestCase
             'Ney' => 10,
         ];
         foreach ($attendus as $fragment => $stock) {
-            $trouves = array_filter($stocks, static fn (string $nom): bool => str_contains($nom, $fragment), ARRAY_FILTER_USE_KEY);
-            self::assertNotSame([], $trouves, sprintf('Produit « %s » introuvable.', $fragment));
-            self::assertContains($stock, array_map('intval', $trouves), sprintf('Stock attendu pour « %s » : %d.', $fragment, $stock));
+            $trouves = array_filter($stocks, static fn (string $nom): bool => str_contains($nom, $fragment), \ARRAY_FILTER_USE_KEY);
+            self::assertNotSame([], $trouves, \sprintf('Produit « %s » introuvable.', $fragment));
+            self::assertContains($stock, array_map('intval', $trouves), \sprintf('Stock attendu pour « %s » : %d.', $fragment, $stock));
         }
         self::assertEmailCount(0, null, 'Le chargement des fixtures ne doit envoyer aucun e-mail.');
     }

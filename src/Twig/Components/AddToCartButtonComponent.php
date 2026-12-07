@@ -49,7 +49,7 @@ final class AddToCartButtonComponent
     #[LiveAction]
     public function add(): void
     {
-        $this->quantity = max(1, $this->quantity);
+        $this->quantity = min(max(1, $this->quantity), CartService::MAX_QUANTITY_PER_LINE);
 
         try {
             $requested = $this->quantity;
@@ -57,7 +57,7 @@ final class AddToCartButtonComponent
             $effective = $this->cartService->add($this->product->getId()->toRfc4122(), $requested);
 
             $this->message = $effective < $inCart + $requested
-                ? sprintf('Quantité limitée à %d pour cet article.', $effective)
+                ? \sprintf('Quantité limitée à %d pour cet article.', $effective)
                 : 'Ajouté au panier.';
             $this->error = false;
             $this->emit('cart:updated');

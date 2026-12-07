@@ -31,3 +31,7 @@
 
 # Dépendances AssetMapper (importmap)
 /assets/vendor/
+
+# PHP-CS-Fixer
+/.php-cs-fixer.php
+/.php-cs-fixer.cache

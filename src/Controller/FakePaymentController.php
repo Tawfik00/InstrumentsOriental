@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Dto\FakePaymentRequest;
 use App\Entity\Order;
+use App\Entity\User;
 use App\Enum\OrderStatus;
 use App\Exception\PaymentException;
 use App\Payment\FakePaymentGateway;
@@ -13,6 +14,7 @@ use App\Payment\PaymentGatewayInterface;
 use App\Payment\PaymentOutcome;
 use App\Security\Voter\OrderVoter;
 use App\Service\PaymentService;
+use App\Service\UserActionRateLimiter;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -21,6 +23,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -56,9 +59,17 @@ final class FakePaymentController extends AbstractController
     public function submit(
         #[MapEntity(id: 'id')] Order $order,
         #[MapRequestPayload] FakePaymentRequest $request,
+        #[CurrentUser] User $user,
         PaymentService $paymentService,
+        UserActionRateLimiter $rateLimiter,
     ): RedirectResponse {
         $this->assertFakeGatewayActive();
+
+        if (!$rateLimiter->consumePayment($user)) {
+            $this->addFlash('error', UserActionRateLimiter::MESSAGE);
+
+            return $this->redirectToRoute('app_order_show', ['id' => $order->getId()->toRfc4122()]);
+        }
 
         // Lu avant l'appel : l'EntityManager est fermé après une PaymentException.
         $id = $order->getId()->toRfc4122();

@@ -25,3 +25,7 @@ when@test:
                 # Stockage neuf à chaque test (noyau redémarré) : le limiteur d'inscription ne persiste pas entre exécutions.
                 cache.rate_limiter_test:
                     adapter: cache.adapter.array
+                # Persiste entre les requêtes d'un même test (le noyau réinitialise les pools « array » à chaque
+                # requête) : clés uniques par utilisateur, donc aucune fuite d'un test à l'autre.
+                cache.rate_limiter_persistent_test:
+                    adapter: cache.adapter.filesystem

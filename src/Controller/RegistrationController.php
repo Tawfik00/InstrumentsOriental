@@ -6,9 +6,9 @@ namespace App\Controller;
 
 use App\Dto\RegistrationData;
 use App\Form\RegistrationFormType;
+use App\Service\EmailAlreadyUsedException;
 use App\Service\RegistrationRateLimiter;
 use App\Service\UserRegistration;
-use App\Service\EmailAlreadyUsedException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Form\FormError;
@@ -28,7 +28,7 @@ final class RegistrationController extends AbstractController
     #[Route('/inscription', name: 'app_register', methods: ['GET', 'POST'])]
     public function register(Request $request): Response
     {
-        if ($this->getUser() !== null) {
+        if (null !== $this->getUser()) {
             return $this->redirectToRoute('app_account');
         }
 

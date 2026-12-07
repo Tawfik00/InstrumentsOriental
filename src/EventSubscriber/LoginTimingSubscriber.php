@@ -6,10 +6,10 @@ namespace App\EventSubscriber;
 
 use App\Entity\User;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
-use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 use Symfony\Component\Security\Http\Event\LoginFailureEvent;
+use Symfony\Contracts\Cache\CacheInterface;
 
 /**
  * Atténue l'oracle temporel de la connexion : quand l'utilisateur est introuvable,
@@ -39,13 +39,14 @@ final class LoginTimingSubscriber
         );
 
         $submitted = (string) $event->getRequest()->request->get('_password', '');
-        // Même plafond de longueur que le hasher : évite de hacher une entrée démesurée.
-        $hasher->verify($dummyHash, mb_substr($submitted, 0, 4096));
+        // Pas de troncature : le hasher rejette lui-même immédiatement les mots de passe trop longs,
+        // exactement comme pour un compte existant (comportement symétrique).
+        $hasher->verify($dummyHash, $submitted);
     }
 
     private function isUserNotFound(?\Throwable $exception): bool
     {
-        for (; $exception !== null; $exception = $exception->getPrevious()) {
+        for (; null !== $exception; $exception = $exception->getPrevious()) {
             if ($exception instanceof UserNotFoundException) {
                 return true;
             }

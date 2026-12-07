@@ -50,7 +50,7 @@ final class OrderConfirmationMailer implements ResetInterface
         $this->prepared[$order->getId()->toRfc4122()] = (new TemplatedEmail())
             ->from(Address::create($this->sender))
             ->to(new Address($user->getEmail(), $user->getFirstName().' '.$user->getLastName()))
-            ->subject(sprintf('Confirmation de votre commande n° %s', $order->getReference()))
+            ->subject(\sprintf('Confirmation de votre commande n° %s', $order->getReference()))
             ->htmlTemplate('emails/order_confirmation.html.twig')
             ->textTemplate('emails/order_confirmation.txt.twig')
             ->context([

@@ -32,10 +32,10 @@ final readonly class CartSummary
     public function getFingerprint(): string
     {
         $parts = array_map(
-            static fn (CartLine $line): string => sprintf('%s:%d:%d', $line->getProductId(), $line->quantity, $line->getUnitPriceInCents()),
+            static fn (CartLine $line): string => \sprintf('%s:%d:%d', $line->getProductId(), $line->quantity, $line->getUnitPriceInCents()),
             $this->lines,
         );
-        sort($parts, SORT_STRING);
+        sort($parts, \SORT_STRING);
 
         return hash('sha256', implode('|', $parts));
     }

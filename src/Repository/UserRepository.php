@@ -27,7 +27,7 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     public function upgradePassword(PasswordAuthenticatedUserInterface $user, string $newHashedPassword): void
     {
         if (!$user instanceof User) {
-            throw new UnsupportedUserException(sprintf('Instance de "%s" attendue, "%s" reçue.', User::class, $user::class));
+            throw new UnsupportedUserException(\sprintf('Instance de "%s" attendue, "%s" reçue.', User::class, $user::class));
         }
 
         $user->setPassword($newHashedPassword);

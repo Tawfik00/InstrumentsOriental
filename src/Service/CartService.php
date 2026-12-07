@@ -41,6 +41,8 @@ class CartService
             throw new CartException('La quantité doit être au moins égale à 1.');
         }
 
+        // Plafonné avant l'addition : aucun dépassement d'entier possible.
+        $quantity = min($quantity, self::MAX_QUANTITY_PER_LINE);
         $id = $this->normalizeId($productId);
         $cart = $this->read();
 
@@ -60,7 +62,7 @@ class CartService
             return 0;
         }
 
-        return $this->store($this->read(), $this->normalizeId($productId), $quantity);
+        return $this->store($this->read(), $this->normalizeId($productId), min($quantity, self::MAX_QUANTITY_PER_LINE));
     }
 
     /**
@@ -129,14 +131,14 @@ class CartService
             }
 
             if ($product->getStock() < 1) {
-                $notices[] = sprintf('« %s » n\'est plus disponible et a été retiré du panier.', $product->getName());
+                $notices[] = \sprintf('« %s » n\'est plus disponible et a été retiré du panier.', $product->getName());
                 continue;
             }
 
             $max = min($product->getStock(), self::MAX_QUANTITY_PER_LINE);
             if ($quantity > $max) {
                 $quantity = $max;
-                $notices[] = sprintf('Quantité de « %s » ramenée à %d (stock disponible).', $product->getName(), $max);
+                $notices[] = \sprintf('Quantité de « %s » ramenée à %d (stock disponible).', $product->getName(), $max);
             }
 
             $line = new CartLine($product, $quantity);
@@ -207,13 +209,11 @@ class CartService
                 $this->write($cart);
             }
 
-            throw new CartException($product instanceof Product
-                ? sprintf('« %s » est en rupture de stock.', $product->getName())
-                : 'Ce produit n\'est plus disponible.');
+            throw new CartException($product instanceof Product ? \sprintf('« %s » est en rupture de stock.', $product->getName()) : 'Ce produit n\'est plus disponible.');
         }
 
         if (!$known && \count($cart) >= self::MAX_LINES) {
-            throw new CartException(sprintf('Le panier est limité à %d articles différents.', self::MAX_LINES));
+            throw new CartException(\sprintf('Le panier est limité à %d articles différents.', self::MAX_LINES));
         }
 
         $quantity = min($quantity, $product->getStock(), self::MAX_QUANTITY_PER_LINE);

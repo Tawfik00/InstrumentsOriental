@@ -14,6 +14,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
@@ -51,6 +52,7 @@ final class BackOfficeTest extends WebTestCase
             'pending' => $fabrique->pendingPayment(),
             'paid' => $fabrique->paid(),
             'shipped' => $fabrique->shipped(),
+            default => throw new \InvalidArgumentException(\sprintf('Statut de test inconnu : %s', $etat)),
         };
 
         return $fabrique->create();
@@ -252,7 +254,9 @@ final class BackOfficeTest extends WebTestCase
         $crawler = $client->request('GET', '/admin/user/'.$admin->getId()->toRfc4122().'/edit');
         self::assertResponseIsSuccessful();
         $formulaire = $crawler->filter('form[name="User"]')->form();
-        $formulaire['User[roles]']->setValue([]);
+        $champRoles = $formulaire['User[roles]'];
+        self::assertInstanceOf(ChoiceFormField::class, $champRoles);
+        $champRoles->setValue([]);
         $client->submit($formulaire);
         $client->followRedirect();
 
@@ -279,7 +283,7 @@ final class BackOfficeTest extends WebTestCase
         $client = static::createClient();
         $admin = $this->connecterAdmin($client);
 
-        $client->request($methode, sprintf($url, $admin->getId()->toRfc4122()));
+        $client->request($methode, \sprintf($url, $admin->getId()->toRfc4122()));
 
         self::assertTrue($client->getResponse()->isClientError(), 'Statut obtenu : '.$client->getResponse()->getStatusCode());
         self::assertNotSame(200, $client->getResponse()->getStatusCode());

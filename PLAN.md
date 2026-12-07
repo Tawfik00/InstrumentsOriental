@@ -140,10 +140,11 @@ Ces choix bloquaient la suite du projet (modèle de données, fixtures, textes) 
 
 **Agents :** `testeur`, `auditeur-securite`, `redacteur-docs`
 
-- [ ] Couverture de tests sur les parties critiques (panier, commande, paiement, stock).
-- [ ] Audit de sécurité complet (uploads, CSRF, contrôle d'accès, secrets).
-- [ ] Rédiger `docs/architecture/overview.md`, `docs/devops/docker-setup.md`, ADR dans `docs/architecture/decisions/`.
-- [ ] Optionnel : ajouter PHPStan et PHP-CS-Fixer (à décider et noter dans `MEMORY.md`).
+- [x] Couverture de tests sur les parties critiques (panier, commande, paiement, stock).
+- [x] Audit de sécurité complet (uploads, CSRF, contrôle d'accès, secrets).
+- [x] Rédiger `docs/architecture/overview.md`, `docs/devops/docker-setup.md`, ADR dans `docs/architecture/decisions/`.
+- [x] Optionnel : ajouter PHPStan et PHP-CS-Fixer (à décider et noter dans `MEMORY.md`).
+- Vérifié le 2026-12-07 : 257 tests (~10 s avec DAMA), couverture 89,8 % (PCOV) ; PHPStan niveau 6 sans erreur, PHP-CS-Fixer sans écart ; audit complet (0 critique / 0 haute, M1-M3 et B1-B3 corrigés, checklist préprod dans `.claude/MEMORY.md`) ; bug du filtre par catégorie corrigé ; ADR 0001 à 0006 ; docs `overview.md` et `docker-setup.md`.
 
 ## Étape 13 — CI et préproduction
 

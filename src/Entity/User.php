@@ -119,9 +119,28 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    /**
+     * Obligatoire tant que l'interface la déclare ; le mot de passe en clair vit dans un DTO.
+     *
+     * @deprecated depuis Symfony 7.3 : l'effacement passe par __serialize()
+     */
+    #[\Deprecated('Effacement des identifiants assuré par __serialize().')]
     public function eraseCredentials(): void
     {
-        // Le mot de passe en clair vit dans un DTO, jamais dans l'entité.
+    }
+
+    /**
+     * Ne conserve pas le hash bcrypt en session : seule son empreinte CRC32C y figure.
+     * Un changement de mot de passe modifie l'empreinte et invalide donc toujours la session.
+     *
+     * @return array<string, mixed>
+     */
+    public function __serialize(): array
+    {
+        $data = (array) $this;
+        $data["\0".self::class."\0password"] = hash('crc32c', $this->password);
+
+        return $data;
     }
 
     public function getFirstName(): string

@@ -140,7 +140,7 @@ final class CartServiceTest extends TestCase
         foreach ([0, -1] as $quantite) {
             try {
                 $service->add($id, $quantite);
-                self::fail(sprintf('Une CartException était attendue pour la quantité %d.', $quantite));
+                self::fail(\sprintf('Une CartException était attendue pour la quantité %d.', $quantite));
             } catch (CartException) {
                 $this->addToAssertionCount(1);
             }

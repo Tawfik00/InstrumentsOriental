@@ -16,6 +16,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && docker-php-ext-install -j"$(nproc)" intl pdo_mysql zip gd \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
+# PCOV : couverture de code, désactivé par défaut (pcov.enabled=0 dans php.ini)
+RUN pecl install pcov && docker-php-ext-enable pcov
+
 # Composer (binaire officiel)
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 

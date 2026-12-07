@@ -12,6 +12,7 @@ use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -42,7 +43,7 @@ class ProductRepository extends ServiceEntityRepository
             ->setMaxResults($perPage);
 
         if (null !== $category) {
-            $qb->andWhere('p.category = :category')->setParameter('category', $category);
+            $qb->andWhere('p.category = :category')->setParameter('category', $category->getId(), UuidType::NAME);
         }
 
         return new Paginator($qb);
@@ -80,7 +81,7 @@ class ProductRepository extends ServiceEntityRepository
             ->innerJoin('p.category', 'c')
             ->andWhere('p.id = :id')
             ->andWhere('p.isActive = true')
-            ->setParameter('id', Uuid::fromString($id), 'uuid')
+            ->setParameter('id', Uuid::fromString($id), UuidType::NAME)
             ->getQuery()
             ->getOneOrNullResult();
     }

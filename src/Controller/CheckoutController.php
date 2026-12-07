@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Exception\CheckoutException;
 use App\Service\CartService;
 use App\Service\CheckoutService;
+use App\Service\UserActionRateLimiter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -44,7 +45,14 @@ final class CheckoutController extends AbstractController
         #[MapRequestPayload] CheckoutRequest $request,
         #[CurrentUser] User $user,
         CheckoutService $checkoutService,
+        UserActionRateLimiter $rateLimiter,
     ): RedirectResponse {
+        if (!$rateLimiter->consumeCheckout($user)) {
+            $this->addFlash('error', UserActionRateLimiter::MESSAGE);
+
+            return $this->redirectToRoute('app_cart');
+        }
+
         try {
             $order = $checkoutService->checkout($user, $request->fingerprint);
         } catch (CheckoutException $e) {
@@ -53,7 +61,7 @@ final class CheckoutController extends AbstractController
             return $this->redirectToRoute('app_cart');
         }
 
-        $this->addFlash('success', sprintf('Commande n° %s enregistrée. Il ne reste plus qu\'à la payer.', $order->getReference()));
+        $this->addFlash('success', \sprintf('Commande n° %s enregistrée. Il ne reste plus qu\'à la payer.', $order->getReference()));
 
         // Point unique de redirection : le paiement, quelle que soit la passerelle (ADR 0006).
         return $this->redirectToRoute('app_payment_start', ['id' => $order->getId()->toRfc4122()]);

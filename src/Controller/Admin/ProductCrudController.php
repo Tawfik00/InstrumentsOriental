@@ -28,6 +28,8 @@ use Vich\UploaderBundle\Form\Type\VichImageType;
 
 /**
  * Catalogue : les produits ne sont pas supprimés mais désactivés (isActive).
+ *
+ * @extends AbstractCrudController<Product>
  */
 #[IsGranted('ROLE_ADMIN')]
 final class ProductCrudController extends AbstractCrudController

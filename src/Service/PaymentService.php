@@ -106,12 +106,15 @@ class PaymentService
         try {
             $this->orderProcess->apply($order, 'pay');
         } catch (NotEnabledTransitionException $e) {
-            $blocker = $e->getTransitionBlockerList()->getIterator()->current();
+            $blocker = null;
+            foreach ($e->getTransitionBlockerList() as $blocker) {
+                break;
+            }
 
             throw PaymentException::refused($blocker?->getMessage() ?? 'transition refusée.');
-        } catch (PaymentException $e) {
+        } catch (PaymentException $e) { // @phpstan-ignore catch.neverThrown (levée par les abonnés du workflow)
             throw $e;
-        } catch (\DomainException) {
+        } catch (\DomainException) { // @phpstan-ignore catch.neverThrown (levée par les abonnés du workflow)
             // Garde-fou de Product::decreaseStock().
             throw PaymentException::stockChanged();
         }
