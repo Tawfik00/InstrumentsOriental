@@ -2,8 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-# E-Commerce Sandbox (Symfony 7.4 LTS)
-
+# E-Commerce Sandbox (Symfony 7.4 LTS).
 ## 1. Contexte et Objectif du Projet
 
 Ce dépôt contient une plateforme e-commerce factice (sandbox / démonstrateur technique) construite avec **Symfony 7.4 LTS**.
