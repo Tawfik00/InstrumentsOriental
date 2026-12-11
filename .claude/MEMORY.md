@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-07 10:57** — Branche `feature/12-qualite`. Étape 12 de `PLAN.md` vérifiée et close : PHPStan niveau 6, PHP-CS-Fixer, DAMA (tests ~10 s), PCOV (89,8 %) ; 257 tests ; audit complet corrigé (M1 oracle temporel, M2 Docker en 127.0.0.1, M3 limiteurs commande/paiement, B1-B3) ; bug du filtre par catégorie corrigé ; docs `overview.md` et `docker-setup.md`. Prochaine étape : étape 13 de `PLAN.md` (CI GitHub Actions + préproduction), suivre la checklist préprod des Points ouverts.
+- **2026-12-11 13:31** — Branche `feature/13-ci-preprod`. Étape 13, partie CI : `.github/workflows/ci.yml` et `docs/devops/github-actions.md` ; tous les contrôles de la CI passent en local (257 tests). Il reste à vérifier la première exécution sur GitHub (actionlint pas lancé) et à faire le déploiement VPS (`docs/devops/vps-preprod.md`). Ensuite : étape « Plus tard » traduction EN / AR (RTL) sur une nouvelle branche.
 
 ## À faire
 
@@ -20,7 +20,8 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - [x] Paiement factice + audit de sécurité — `architecte` → `dev-symfony` → `testeur` / `auditeur-securite` → `dev-symfony` (vérifié 2026-12-03)
 - [x] Back-office EasyAdmin — `admin-crud` → `dev-symfony` (vérifié 2026-12-03)
 - [x] Qualité, audit complet, documentation (`overview.md`, `docker-setup.md`) — étape 12 (vérifié 2026-12-07)
-- [ ] Mettre en place la CI GitHub Actions (préproduction)
+- [x] Mettre en place la CI GitHub Actions — étape 13 (vérifiée en local 2026-12-11, première exécution GitHub à contrôler)
+- [ ] Déploiement sur le VPS de préproduction (`docs/devops/vps-preprod.md`)
 
 ## Décisions
 
