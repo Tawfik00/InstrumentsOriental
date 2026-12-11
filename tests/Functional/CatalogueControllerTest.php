@@ -21,7 +21,7 @@ final class CatalogueControllerTest extends WebTestCase
         ProductFactory::createOne(['name' => 'Oud visible']);
         ProductFactory::new(['name' => 'Ney masqué'])->inactive()->create();
 
-        $client->request('GET', '/catalogue');
+        $client->request('GET', '/fr/catalogue');
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('body', 'Oud visible');
@@ -36,7 +36,7 @@ final class CatalogueControllerTest extends WebTestCase
         ProductFactory::createOne(['name' => 'Oud de test', 'category' => $cordes]);
         ProductFactory::createOne(['name' => 'Ney de test', 'category' => $vents]);
 
-        $client->request('GET', '/catalogue/cordes');
+        $client->request('GET', '/fr/catalogue/cordes');
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Cordes');
@@ -48,7 +48,7 @@ final class CatalogueControllerTest extends WebTestCase
     {
         $client = static::createClient();
 
-        $client->request('GET', '/catalogue/inexistante');
+        $client->request('GET', '/fr/catalogue/inexistante');
 
         self::assertResponseStatusCodeSame(404);
     }
@@ -59,12 +59,12 @@ final class CatalogueControllerTest extends WebTestCase
         $categorie = CategoryFactory::createOne();
         ProductFactory::createMany(10, ['category' => $categorie]);
 
-        $crawler = $client->request('GET', '/catalogue');
+        $crawler = $client->request('GET', '/fr/catalogue');
         self::assertResponseIsSuccessful();
         self::assertCount(9, $crawler->filter('.grid > *'), 'La première page contient 9 produits.');
         self::assertSelectorTextContains('.pagination', 'Page 1 sur 2');
 
-        $crawler = $client->request('GET', '/catalogue?page=2');
+        $crawler = $client->request('GET', '/fr/catalogue?page=2');
         self::assertResponseIsSuccessful();
         self::assertCount(1, $crawler->filter('.grid > *'), 'La seconde page contient le dixième produit.');
         self::assertSelectorTextContains('.pagination', 'Page 2 sur 2');
@@ -78,17 +78,17 @@ final class CatalogueControllerTest extends WebTestCase
         ProductFactory::createMany(10, ['category' => $cordes]);
         ProductFactory::createMany(3, ['category' => $vents]);
 
-        $crawler = $client->request('GET', '/catalogue/cordes');
+        $crawler = $client->request('GET', '/fr/catalogue/cordes');
         self::assertResponseIsSuccessful();
         self::assertCount(9, $crawler->filter('.grid > *'));
         self::assertSelectorTextContains('.pagination', 'Page 1 sur 2');
 
-        $crawler = $client->request('GET', '/catalogue/cordes?page=2');
+        $crawler = $client->request('GET', '/fr/catalogue/cordes?page=2');
         self::assertResponseIsSuccessful();
         self::assertCount(1, $crawler->filter('.grid > *'));
         self::assertSelectorTextContains('.pagination', 'Page 2 sur 2');
 
-        $client->request('GET', '/catalogue/vents?page=2');
+        $client->request('GET', '/fr/catalogue/vents?page=2');
         self::assertResponseStatusCodeSame(404, 'Seulement 3 produits dans cette catégorie.');
     }
 
@@ -98,7 +98,7 @@ final class CatalogueControllerTest extends WebTestCase
         ProductFactory::createOne();
 
         foreach (['9223372036854775807', '10001', '99999999999999999999', '-1', 'abc'] as $page) {
-            $client->request('GET', '/catalogue?page='.$page);
+            $client->request('GET', '/fr/catalogue?page='.$page);
             self::assertResponseStatusCodeSame(404, 'page='.$page);
         }
     }
@@ -108,10 +108,10 @@ final class CatalogueControllerTest extends WebTestCase
         $client = static::createClient();
         ProductFactory::createOne();
 
-        $client->request('GET', '/catalogue?page=2');
+        $client->request('GET', '/fr/catalogue?page=2');
         self::assertResponseStatusCodeSame(404, 'Page au-delà de la dernière.');
 
-        $client->request('GET', '/catalogue?page=0');
+        $client->request('GET', '/fr/catalogue?page=0');
         self::assertResponseStatusCodeSame(404, 'Page nulle refusée par la validation.');
     }
 
@@ -120,7 +120,7 @@ final class CatalogueControllerTest extends WebTestCase
         $client = static::createClient();
         $produit = ProductFactory::createOne(['name' => 'Qanûn de test', 'priceInCents' => 123456, 'stock' => 3]);
 
-        $client->request('GET', '/produit/'.$produit->getId()->toRfc4122());
+        $client->request('GET', '/fr/produit/'.$produit->getId()->toRfc4122());
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Qanûn de test');
@@ -132,7 +132,7 @@ final class CatalogueControllerTest extends WebTestCase
         $client = static::createClient();
         $produit = ProductFactory::new()->inactive()->create();
 
-        $client->request('GET', '/produit/'.$produit->getId()->toRfc4122());
+        $client->request('GET', '/fr/produit/'.$produit->getId()->toRfc4122());
 
         self::assertResponseStatusCodeSame(404);
     }
@@ -141,7 +141,7 @@ final class CatalogueControllerTest extends WebTestCase
     {
         $client = static::createClient();
 
-        $client->request('GET', '/produit/019b0000-0000-7000-8000-000000000000');
+        $client->request('GET', '/fr/produit/019b0000-0000-7000-8000-000000000000');
 
         self::assertResponseStatusCodeSame(404);
     }

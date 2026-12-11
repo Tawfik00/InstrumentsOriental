@@ -158,7 +158,7 @@ final class OrderProcessTest extends KernelTestCase
             $this->workflow->apply($commande, 'checkout');
             self::fail('Le checkout d\'une commande vide aurait dû être bloqué.');
         } catch (\Symfony\Component\Workflow\Exception\NotEnabledTransitionException $e) {
-            $messages = array_map(static fn ($b): string => $b->getMessage(), iterator_to_array($e->getTransitionBlockerList()));
+            $messages = array_map(static fn ($b): string => (new \Symfony\Component\Translation\TranslatableMessage($b->getMessage(), $b->getParameters()))->trans(self::getContainer()->get(\Symfony\Contracts\Translation\TranslatorInterface::class), 'fr'), iterator_to_array($e->getTransitionBlockerList()));
             self::assertContains('La commande ne contient aucun article.', $messages);
         }
 

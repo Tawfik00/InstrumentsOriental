@@ -1,0 +1,220 @@
+# الفهرس العربي (صيغة ICU). أسماء المنتجات والفئات غير مترجمة (كتالوج أحادي اللغة).
+# ملاحظة تقنية : الرمزان U+2068 و U+2069 يعزلان القيم المُدرَجة (أسماء المنتجات، المراجع) عن اتجاه الجملة.
+brand:
+    name: "الآلات الشرقية"
+    first: "الآلات"
+    second: "الشرقية"
+
+nav:
+    label:
+        main: "التنقل الرئيسي"
+        account: "الحساب"
+        language: "اللغة"
+    home: "الرئيسية"
+    catalogue: "الكتالوج"
+    my_account: "حسابي"
+    admin: "الإدارة"
+    logout: "تسجيل الخروج"
+    login: "تسجيل الدخول"
+    register: "إنشاء حساب"
+
+footer:
+    tagline: "{brand}: العود والقانون والناي والدربكة والدف والرق والدودوك."
+    demo: "متجر تجريبي: لا توجد أي عملية دفع حقيقية."
+
+home:
+    meta:
+        title: "{brand}: آلات موسيقية شرقية استثنائية"
+    hero:
+        title: "آلات موسيقية شرقية استثنائية"
+        lead: "العود والقانون والناي والدربكة والدف والرق والدودوك: آلات مختارة بعناية لعشاق الموسيقى."
+        cta: "اكتشف الكتالوج"
+    latest:
+        title: "أحدث الإضافات"
+        empty: "لا توجد أي آلة متاحة حاليًا."
+
+catalogue:
+    title: "الكتالوج"
+    image:
+        placeholder: "الصورة قريبًا"
+    stock:
+        in: "متوفر"
+        out: "نفدت الكمية"
+    filters:
+        label: "التصفية حسب الفئة"
+        all: "الكل"
+    empty: "لا توجد آلات ضمن هذا الاختيار."
+    pagination:
+        label: "التنقل بين الصفحات"
+        previous: "→ السابق"
+        next: "التالي ←"
+        page: "الصفحة {page} من {pages}"
+
+cart:
+    meta:
+        title: "السلة · {brand}"
+    heading: "سلتك"
+    counter: "السلة ({count})"
+    add:
+        quantity: "الكمية"
+        button: "أضف إلى السلة"
+    table:
+        item: "المنتج"
+        unit_price: "سعر الوحدة"
+        quantity: "الكمية"
+        subtotal: "المجموع الفرعي"
+        actions: "الإجراءات"
+    line:
+        decrease: "إنقاص كمية ⁨{name}⁩"
+        increase: "زيادة كمية ⁨{name}⁩"
+        remove_label: "إزالة ⁨{name}⁩ من السلة"
+        remove: "إزالة"
+    total: "المجموع:"
+    clear: "إفراغ السلة"
+    checkout: "إتمام الطلب"
+    checkout_login: "سجّل الدخول لإتمام الطلب"
+    flash:
+        empty: "سلتك فارغة."
+    error:
+        quantity_min: "يجب ألا تقل الكمية عن 1."
+        out_of_stock: "«⁨{name}⁩» نفدت كميته من المخزون."
+        unavailable: "هذا المنتج لم يعد متاحًا."
+        max_lines: "السلة محدودة بـ {max, plural, zero {# منتج} one {منتج واحد} two {منتجين} few {# منتجات} many {# منتجًا} other {# منتج}} مختلفة كحد أقصى."
+        not_found: "المنتج غير موجود."
+    notice:
+        item_removed: "لم يعد أحد المنتجات متاحًا وتمت إزالته من السلة."
+        product_removed: "«⁨{name}⁩» لم يعد متاحًا وتمت إزالته من السلة."
+        quantity_capped: "تم خفض كمية «⁨{name}⁩» إلى {max} (المخزون المتاح)."
+    live:
+        quantity_limited: "تم تحديد الكمية بـ {max} لهذا المنتج."
+        added: "تمت الإضافة إلى السلة."
+        invalid_quantity: "كمية غير صالحة."
+
+checkout:
+    meta:
+        title: "ملخص الطلب · {brand}"
+    heading: "ملخص طلبك"
+    edit_cart: "تعديل السلة"
+    confirm: "تأكيد الطلب"
+    flash:
+        registered: "تم تسجيل الطلب رقم ⁨{reference}⁩. لم يتبقَّ سوى دفعه."
+    error:
+        empty_cart: "سلتك فارغة."
+        cart_changed: "تم تعديل سلتك (الأسعار أو الكميات أو التوفر). يرجى مراجعتها قبل التأكيد."
+        item_unavailable: "لم يعد أحد المنتجات متاحًا."
+        product_unavailable: "«⁨{name}⁩» لم يعد متاحًا."
+        insufficient_stock: "المخزون غير كافٍ لـ «⁨{name}⁩»: المطلوب {requested} والمتوفر {available}."
+        transition_refused: "لا يمكن تأكيد الطلب: {reason}"
+
+order:
+    meta:
+        title: "الطلب رقم \u2068{reference}\u2069 · {brand}"
+    heading: "الطلب رقم"
+    placed_on: "تم الطلب في {date}"
+    status:
+        heading: "الحالة:"
+        cart: "سلة"
+        pending_payment: "في انتظار الدفع"
+        paid: "مدفوع"
+        shipped: "تم الشحن"
+        cancelled: "ملغى"
+        refunded: "تم الاسترداد"
+    pending: "في انتظار الدفع."
+    pay: "ادفع"
+    back: "العودة إلى حسابي"
+
+payment:
+    meta:
+        title: "الدفع (محاكاة) · {brand}"
+    fake:
+        banner: "بوابة دفع وهمية — لا تتم أي معاملة حقيقية."
+        heading: "دفع آمن (محاكاة)"
+        order: "الطلب رقم"
+        items: "{count, plural, zero {لا توجد منتجات} one {منتج واحد} two {منتجان} few {# منتجات} many {# منتجًا} other {# منتج}}"
+        total: "المبلغ المطلوب دفعه:"
+        succeed: "محاكاة النجاح"
+        decline: "محاكاة الفشل (رصيد غير كافٍ)"
+        abandon: "محاكاة الإلغاء"
+        back: "العودة إلى طلبي"
+    flash:
+        not_pending: "هذا الطلب ليس في انتظار الدفع."
+        paid: "تم قبول الدفع. أُرسلت إليك رسالة تأكيد بالبريد الإلكتروني."
+        already_paid: "تم دفع هذا الطلب بالفعل."
+        declined: "تم رفض الدفع: رصيد غير كافٍ. يبقى طلبك في انتظار الدفع ويمكنك المحاولة مجددًا."
+        cancelled: "تم إلغاء الدفع: أُلغي الطلب."
+    error:
+        not_payable: "هذا الطلب ليس في انتظار الدفع."
+        cancelled: "تم إلغاء هذا الطلب: لا يمكن دفعه بعد الآن."
+        refused: "تعذّر الدفع: {reason} يمكنك إلغاء الطلب من صفحة الدفع."
+        stock_changed: "تعذّر الدفع: تغيّر مخزون أحد المنتجات. يمكنك إلغاء الطلب من صفحة الدفع."
+        retry: "تعذّر إتمام الدفع، يرجى المحاولة مجددًا."
+
+account:
+    meta:
+        title: "حسابي: {brand}"
+    name: "الاسم"
+    email: "البريد الإلكتروني"
+    orders:
+        title: "طلباتي"
+        empty: "لم تُجرِ أي طلب بعد."
+        date: "التاريخ"
+        order: "الطلب"
+        status: "الحالة"
+        total: "المجموع"
+        number: "رقم"
+
+login:
+    meta:
+        title: "تسجيل الدخول: {brand}"
+    heading: "تسجيل الدخول"
+    email: "البريد الإلكتروني"
+    password: "كلمة المرور"
+    submit: "تسجيل الدخول"
+    no_account: "ليس لديك حساب بعد؟"
+    register_link: "أنشئ حسابًا"
+
+register:
+    meta:
+        title: "إنشاء حساب: {brand}"
+    heading: "إنشاء حساب"
+    submit: "إنشاء الحساب"
+    have_account: "لديك حساب بالفعل؟"
+    login_link: "سجّل الدخول"
+    flash:
+        rate_limited: "محاولات إنشاء حساب كثيرة جدًا. يرجى المحاولة لاحقًا."
+        welcome: "مرحبًا بك، تم إنشاء حسابك بنجاح."
+    form:
+        first_name:
+            label: "الاسم الأول"
+        last_name:
+            label: "اسم العائلة"
+        email:
+            label: "البريد الإلكتروني"
+        password:
+            label: "كلمة المرور"
+            help: "12 حرفًا على الأقل، مع المزج بين الأحرف الكبيرة والصغيرة والأرقام والرموز."
+        password_confirm:
+            label: "تأكيد كلمة المرور"
+
+workflow:
+    blocker:
+        default: "تم رفض العملية."
+        order_empty: "لا يحتوي الطلب على أي منتج."
+        product_unavailable: "«⁨{name}⁩» لم يعد متاحًا."
+        insufficient_stock: "المخزون غير كافٍ لـ «⁨{name}⁩»: المطلوب {requested} والمتوفر {available}."
+
+rate_limit:
+    too_many: "محاولات كثيرة جدًا، يرجى المحاولة لاحقًا."
+
+error:
+    code: "خطأ {code}"
+    home: "العودة إلى الصفحة الرئيسية"
+    generic:
+        title: "حدث خطأ"
+        text: "تعذّر عرض هذه الصفحة بسبب مشكلة تقنية. يرجى المحاولة مجددًا بعد قليل."
+    "404":
+        title: "الصفحة غير موجودة"
+        text: "الصفحة المطلوبة غير موجودة أو لم تعد متاحة."
+    "403":
+        title: "الوصول مرفوض"
+        text: "ليست لديك صلاحية الدخول إلى هذه الصفحة."

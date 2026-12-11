@@ -14,6 +14,8 @@ use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Translation\LocaleSwitcher;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class OrderConfirmationMailerTest extends TestCase
 {
@@ -32,7 +34,17 @@ final class OrderConfirmationMailerTest extends TestCase
         $urls = $this->createStub(UrlGeneratorInterface::class);
         $urls->method('generate')->willReturn('http://localhost/compte/commandes/x');
 
-        return new OrderConfirmationMailer($mailer, $urls, $logger ?? $this->createStub(LoggerInterface::class), 'Boutique <noreply@test.fr>');
+        $traducteur = $this->createStub(TranslatorInterface::class);
+        $traducteur->method('trans')->willReturnCallback(static fn (string $id, array $parametres = []): string => 'Commande '.($parametres['reference'] ?? ''));
+
+        return new OrderConfirmationMailer(
+            $mailer,
+            $urls,
+            $logger ?? $this->createStub(LoggerInterface::class),
+            'Boutique <noreply@test.fr>',
+            $traducteur,
+            new LocaleSwitcher('fr', []),
+        );
     }
 
     public function testPreparerPuisEnvoyerEnvoieUneSeuleFois(): void

@@ -7,6 +7,8 @@ namespace App\Twig\Components;
 use App\Entity\Product;
 use App\Exception\CartException;
 use App\Service\CartService;
+use Symfony\Component\Translation\TranslatableMessage;
+use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
@@ -28,7 +30,7 @@ final class AddToCartButtonComponent
     #[LiveProp(writable: true)]
     public int $quantity = 1;
 
-    public ?string $message = null;
+    public ?TranslatableInterface $message = null;
 
     public bool $error = false;
 
@@ -57,12 +59,12 @@ final class AddToCartButtonComponent
             $effective = $this->cartService->add($this->product->getId()->toRfc4122(), $requested);
 
             $this->message = $effective < $inCart + $requested
-                ? \sprintf('Quantité limitée à %d pour cet article.', $effective)
-                : 'Ajouté au panier.';
+                ? new TranslatableMessage('cart.live.quantity_limited', ['max' => $effective])
+                : new TranslatableMessage('cart.live.added');
             $this->error = false;
             $this->emit('cart:updated');
         } catch (CartException $e) {
-            $this->message = $e->getMessage();
+            $this->message = $e->getTranslatable();
             $this->error = true;
         }
     }

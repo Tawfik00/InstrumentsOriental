@@ -1,0 +1,14 @@
+confirmation:
+    subject: "Confirmation of your order no. {reference}"
+    title: "Order no. {reference}"
+    greeting: "Hello {name},"
+    accepted: "Your payment has been accepted. Thank you for your order!"
+    table:
+        item: "Item"
+        unit_price: "Unit price"
+        quantity: "Quantity"
+        subtotal: "Subtotal"
+    total: "Total:"
+    track: "Track my order"
+    track_text: "Track my order:"
+    demo: "Demo shop — no real payment has been made."

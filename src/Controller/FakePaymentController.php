@@ -26,6 +26,7 @@ use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Translation\TranslatableMessage;
 
 /**
  * Interface imitant une passerelle bancaire (simulation) : fait partie de la passerelle factice.
@@ -45,7 +46,7 @@ final class FakePaymentController extends AbstractController
         $this->assertFakeGatewayActive();
 
         if (OrderStatus::PendingPayment !== $order->getStatus()) {
-            $this->addFlash('info', 'Cette commande n\'est pas en attente de paiement.');
+            $this->addFlash('info', new TranslatableMessage('payment.flash.not_pending'));
 
             return $this->redirectToRoute('app_order_show', ['id' => $order->getId()->toRfc4122()]);
         }
@@ -66,7 +67,7 @@ final class FakePaymentController extends AbstractController
         $this->assertFakeGatewayActive();
 
         if (!$rateLimiter->consumePayment($user)) {
-            $this->addFlash('error', UserActionRateLimiter::MESSAGE);
+            $this->addFlash('error', new TranslatableMessage(UserActionRateLimiter::MESSAGE));
 
             return $this->redirectToRoute('app_order_show', ['id' => $order->getId()->toRfc4122()]);
         }
@@ -77,20 +78,20 @@ final class FakePaymentController extends AbstractController
         try {
             $outcome = $paymentService->complete($order, $request->outcome);
         } catch (PaymentException $e) {
-            $this->addFlash('error', $e->getMessage());
+            $this->addFlash('error', $e->getTranslatable());
 
             return $this->redirectToRoute('app_order_show', ['id' => $id]);
         }
 
         return match ($outcome) {
-            PaymentOutcome::Paid => $this->redirectWithFlash('success', 'Paiement accepté. Un e-mail de confirmation vous a été envoyé.', 'app_order_show', $id),
-            PaymentOutcome::AlreadyPaid => $this->redirectWithFlash('info', 'Cette commande est déjà payée.', 'app_order_show', $id),
-            PaymentOutcome::Declined => $this->redirectWithFlash('error', 'Paiement refusé : fonds insuffisants. Votre commande reste en attente de paiement, vous pouvez réessayer.', 'app_payment_start', $id),
-            PaymentOutcome::Cancelled => $this->redirectWithFlash('info', 'Paiement abandonné : la commande a été annulée.', 'app_order_show', $id),
+            PaymentOutcome::Paid => $this->redirectWithFlash('success', new TranslatableMessage('payment.flash.paid'), 'app_order_show', $id),
+            PaymentOutcome::AlreadyPaid => $this->redirectWithFlash('info', new TranslatableMessage('payment.flash.already_paid'), 'app_order_show', $id),
+            PaymentOutcome::Declined => $this->redirectWithFlash('error', new TranslatableMessage('payment.flash.declined'), 'app_payment_start', $id),
+            PaymentOutcome::Cancelled => $this->redirectWithFlash('info', new TranslatableMessage('payment.flash.cancelled'), 'app_order_show', $id),
         };
     }
 
-    private function redirectWithFlash(string $type, string $message, string $route, string $id): RedirectResponse
+    private function redirectWithFlash(string $type, TranslatableMessage $message, string $route, string $id): RedirectResponse
     {
         $this->addFlash($type, $message);
 

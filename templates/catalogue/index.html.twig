@@ -1,15 +1,15 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ category ? category.name : 'Catalogue' }} · Instruments Oriental{% endblock %}
+{% block title %}{{ category ? category.name : 'catalogue.title'|trans }} · {{ 'brand.name'|trans }}{% endblock %}
 
 {% block body %}
-    <h1>{{ category ? category.name : 'Catalogue' }}</h1>
+    <h1>{{ category ? category.name : 'catalogue.title'|trans }}</h1>
     {% if category and category.description %}
         <p class="lead">{{ category.description }}</p>
     {% endif %}
 
-    <nav class="filters" aria-label="Filtrer par catégorie">
-        <a href="{{ path('app_catalogue') }}" {{ not category ? 'aria-current="page"' }}>Tous</a>
+    <nav class="filters" aria-label="{{ 'catalogue.filters.label'|trans }}">
+        <a href="{{ path('app_catalogue') }}" {{ not category ? 'aria-current="page"' }}>{{ 'catalogue.filters.all'|trans }}</a>
         {% for navCategory in nav_categories() %}
             <a href="{{ path('app_catalogue_category', {slug: navCategory.slug}) }}" {{ category and category.id == navCategory.id ? 'aria-current="page"' }}>{{ navCategory.name }}</a>
         {% endfor %}
@@ -19,18 +19,18 @@
         {% for product in products %}
             {{ include('catalogue/_card.html.twig') }}
         {% else %}
-            <p>Aucun instrument dans cette sélection.</p>
+            <p>{{ 'catalogue.empty'|trans }}</p>
         {% endfor %}
     </div>
 
     {% if pages > 1 %}
-        <nav class="pagination" aria-label="Pagination">
+        <nav class="pagination" aria-label="{{ 'catalogue.pagination.label'|trans }}">
             {% if page > 1 %}
-                <a href="{{ category ? path('app_catalogue_category', {slug: category.slug, page: page - 1}) : path('app_catalogue', {page: page - 1}) }}" rel="prev">&larr; Précédent</a>
+                <a href="{{ category ? path('app_catalogue_category', {slug: category.slug, page: page - 1}) : path('app_catalogue', {page: page - 1}) }}" rel="prev">{{ 'catalogue.pagination.previous'|trans }}</a>
             {% endif %}
-            <span>Page {{ page }} sur {{ pages }}</span>
+            <span>{{ 'catalogue.pagination.page'|trans({page: page, pages: pages}) }}</span>
             {% if page < pages %}
-                <a href="{{ category ? path('app_catalogue_category', {slug: category.slug, page: page + 1}) : path('app_catalogue', {page: page + 1}) }}" rel="next">Suivant &rarr;</a>
+                <a href="{{ category ? path('app_catalogue_category', {slug: category.slug, page: page + 1}) : path('app_catalogue', {page: page + 1}) }}" rel="next">{{ 'catalogue.pagination.next'|trans }}</a>
             {% endif %}
         </nav>
     {% endif %}

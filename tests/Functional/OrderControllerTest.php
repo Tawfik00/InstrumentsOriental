@@ -30,7 +30,7 @@ final class OrderControllerTest extends WebTestCase
         save($produit);
 
         $client->loginUser($proprietaire);
-        $client->request('GET', '/compte/commandes/'.$commande->getId()->toRfc4122());
+        $client->request('GET', '/fr/compte/commandes/'.$commande->getId()->toRfc4122());
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Commande n° '.$commande->getReference());
@@ -50,7 +50,7 @@ final class OrderControllerTest extends WebTestCase
             ->create();
 
         $client->loginUser($proprietaire);
-        $client->request('GET', '/compte/commandes/'.$commande->getId()->toRfc4122());
+        $client->request('GET', '/fr/compte/commandes/'.$commande->getId()->toRfc4122());
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('body', 'Expédiée');
@@ -63,7 +63,7 @@ final class OrderControllerTest extends WebTestCase
         $commande = OrderFactory::new()->withItems([[ProductFactory::createOne(['stock' => 5]), 1]])->pendingPayment()->create();
 
         $client->loginUser(UserFactory::createOne());
-        $client->request('GET', '/compte/commandes/'.$commande->getId()->toRfc4122());
+        $client->request('GET', '/fr/compte/commandes/'.$commande->getId()->toRfc4122());
 
         self::assertResponseStatusCodeSame(404);
     }
@@ -74,7 +74,7 @@ final class OrderControllerTest extends WebTestCase
         $commande = OrderFactory::new()->withItems([[ProductFactory::createOne(['stock' => 5]), 1]])->pendingPayment()->create();
 
         $client->loginUser(UserFactory::new()->admin()->create());
-        $client->request('GET', '/compte/commandes/'.$commande->getId()->toRfc4122());
+        $client->request('GET', '/fr/compte/commandes/'.$commande->getId()->toRfc4122());
 
         self::assertResponseStatusCodeSame(404);
     }
@@ -84,7 +84,7 @@ final class OrderControllerTest extends WebTestCase
         $client = static::createClient();
         $client->loginUser(UserFactory::createOne());
 
-        $client->request('GET', '/compte/commandes/01990000-0000-7000-8000-000000000000');
+        $client->request('GET', '/fr/compte/commandes/01990000-0000-7000-8000-000000000000');
 
         self::assertResponseStatusCodeSame(404);
     }
@@ -94,7 +94,7 @@ final class OrderControllerTest extends WebTestCase
         $client = static::createClient();
         $client->loginUser(UserFactory::createOne());
 
-        $client->request('GET', '/compte/commandes/42');
+        $client->request('GET', '/fr/compte/commandes/42');
 
         self::assertResponseStatusCodeSame(404);
     }
@@ -104,9 +104,9 @@ final class OrderControllerTest extends WebTestCase
         $client = static::createClient();
         $commande = OrderFactory::new()->withItems([[ProductFactory::createOne(['stock' => 5]), 1]])->pendingPayment()->create();
 
-        $client->request('GET', '/compte/commandes/'.$commande->getId()->toRfc4122());
+        $client->request('GET', '/fr/compte/commandes/'.$commande->getId()->toRfc4122());
 
-        self::assertResponseRedirects('/connexion');
+        self::assertResponseRedirects('/fr/connexion');
     }
 
     public function testLeCompteListeSeulementLesCommandesDeLUtilisateurHorsPanier(): void
@@ -122,18 +122,18 @@ final class OrderControllerTest extends WebTestCase
         $dautrui = OrderFactory::new(['user' => $autre])->withItems([[$produit, 1]])->pendingPayment()->create();
 
         $client->loginUser($moi);
-        $crawler = $client->request('GET', '/compte');
+        $crawler = $client->request('GET', '/fr/compte');
 
         self::assertResponseIsSuccessful();
-        $liens = $crawler->filter('table.cart-table a[href^="/compte/commandes/"]')->each(static fn ($n): string => (string) $n->attr('href'));
+        $liens = $crawler->filter('table.cart-table a[href^="/fr/compte/commandes/"]')->each(static fn ($n): string => (string) $n->attr('href'));
         sort($liens);
         $attendus = [
-            '/compte/commandes/'.$mienneEnAttente->getId()->toRfc4122(),
-            '/compte/commandes/'.$mienneExpediee->getId()->toRfc4122(),
+            '/fr/compte/commandes/'.$mienneEnAttente->getId()->toRfc4122(),
+            '/fr/compte/commandes/'.$mienneExpediee->getId()->toRfc4122(),
         ];
         sort($attendus);
         self::assertSame($attendus, $liens, 'Seules mes commandes hors panier doivent être listées.');
-        self::assertNotContains('/compte/commandes/'.$dautrui->getId()->toRfc4122(), $liens);
+        self::assertNotContains('/fr/compte/commandes/'.$dautrui->getId()->toRfc4122(), $liens);
     }
 
     public function testLeCompteSansCommandeAfficheUnMessage(): void
@@ -141,7 +141,7 @@ final class OrderControllerTest extends WebTestCase
         $client = static::createClient();
         $client->loginUser(UserFactory::createOne());
 
-        $client->request('GET', '/compte');
+        $client->request('GET', '/fr/compte');
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('body', 'Vous n\'avez pas encore passé de commande.');

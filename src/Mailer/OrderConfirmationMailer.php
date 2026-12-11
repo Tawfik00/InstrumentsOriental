@@ -12,7 +12,9 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Contracts\Service\ResetInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * E-mail de confirmation de commande : préparé pendant la transaction, envoyé après le commit.
@@ -28,11 +30,17 @@ final class OrderConfirmationMailer implements ResetInterface
         private readonly LoggerInterface $logger,
         #[Autowire(env: 'MAILER_FROM')]
         private readonly string $sender,
+        private readonly TranslatorInterface $translator,
+        private readonly LocaleSwitcher $localeSwitcher,
     ) {
     }
 
+    /**
+     * L'e-mail est rédigé dans la locale de la requête en cours (celle de la page de paiement de l'acheteur).
+     */
     public function prepare(Order $order): void
     {
+        $locale = $this->localeSwitcher->getLocale();
         $user = $order->getUser();
 
         $lines = [];
@@ -50,15 +58,17 @@ final class OrderConfirmationMailer implements ResetInterface
         $this->prepared[$order->getId()->toRfc4122()] = (new TemplatedEmail())
             ->from(Address::create($this->sender))
             ->to(new Address($user->getEmail(), $user->getFirstName().' '.$user->getLastName()))
-            ->subject(\sprintf('Confirmation de votre commande n° %s', $order->getReference()))
+            ->subject($this->translator->trans('confirmation.subject', ['reference' => $order->getReference()], 'emails', $locale))
+            ->locale($locale)
             ->htmlTemplate('emails/order_confirmation.html.twig')
             ->textTemplate('emails/order_confirmation.txt.twig')
             ->context([
+                'locale' => $locale,
                 'reference' => $order->getReference(),
                 'customerName' => $user->getFirstName(),
                 'lines' => $lines,
                 'totalInCents' => $order->getTotalInCents(),
-                'orderUrl' => $this->urlGenerator->generate('app_order_show', ['id' => $order->getId()->toRfc4122()], UrlGeneratorInterface::ABSOLUTE_URL),
+                'orderUrl' => $this->urlGenerator->generate('app_order_show', ['id' => $order->getId()->toRfc4122(), '_locale' => $locale], UrlGeneratorInterface::ABSOLUTE_URL),
             ]);
     }
 

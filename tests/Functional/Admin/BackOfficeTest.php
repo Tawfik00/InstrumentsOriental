@@ -83,7 +83,7 @@ final class BackOfficeTest extends WebTestCase
         $client = static::createClient();
         $client->request('GET', '/admin');
 
-        self::assertResponseRedirects('http://localhost/connexion');
+        self::assertResponseRedirects('http://localhost/fr/connexion');
     }
 
     public function testClientRecoit403(): void
@@ -229,8 +229,8 @@ final class BackOfficeTest extends WebTestCase
 
         $this->poster($client, $commande, 'ship', 'jeton-invalide');
 
-        // Comme pour /commande : un jeton CSRF invalide renvoie vers la connexion (302), sans effet.
-        self::assertResponseRedirects('http://localhost/connexion');
+        // Comme pour /fr/commande : un jeton CSRF invalide renvoie vers la connexion (302), sans effet.
+        self::assertResponseRedirects('http://localhost/fr/connexion');
         self::assertSame('paid', $this->statut($commande));
     }
 

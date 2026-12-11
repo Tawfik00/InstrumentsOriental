@@ -62,7 +62,7 @@ final class RegistrationNameTest extends WebTestCase
     public function testLInscriptionEstRefuseePourUnPrenomInvalide(string $prenom): void
     {
         $client = self::createClient();
-        $client->request('GET', '/inscription');
+        $client->request('GET', '/fr/inscription');
         $client->submitForm('S\'inscrire', [
             'registration_form[firstName]' => $prenom,
             'registration_form[lastName]' => 'Dupont',

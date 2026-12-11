@@ -14,6 +14,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Translation\TranslatableMessage;
 
 /**
  * Point d'entrée du paiement, indépendant de la passerelle active.
@@ -26,7 +27,7 @@ final class PaymentController extends AbstractController
     public function start(#[MapEntity(id: 'id')] Order $order, PaymentGatewayInterface $gateway): RedirectResponse
     {
         if (OrderStatus::PendingPayment !== $order->getStatus()) {
-            $this->addFlash('info', 'Cette commande n\'est pas en attente de paiement.');
+            $this->addFlash('info', new TranslatableMessage('payment.flash.not_pending'));
 
             return $this->redirectToRoute('app_order_show', ['id' => $order->getId()->toRfc4122()]);
         }

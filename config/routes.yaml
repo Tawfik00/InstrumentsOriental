@@ -1,11 +1,33 @@
 # yaml-language-server: $schema=../vendor/symfony/routing/Loader/schema/routing.schema.json
 
-# This file is the entry point to configure the routes of your app.
-# Methods with the #[Route] attribute are automatically imported.
-# See also https://symfony.com/doc/current/routing.html
+# Point d'entrée du routage. Toute route est publique et préfixée par la locale
+# (/fr, /en, /ar) sauf celles des dossiers explicitement exclus ci-dessous (ADR 0007).
+# Liste des routes : bin/console debug:router
 
-# To list all registered routes, run the following command:
-#   bin/console debug:router
-
+# Contrôleurs publics : préfixe /{_locale} imposé par défaut.
 controllers:
-    resource: routing.controllers
+    resource:
+        path: ../src/Controller/
+        namespace: App\Controller
+        exclude:
+            - ../src/Controller/Admin/
+            - ../src/Controller/Unlocalized/
+    type: attribute
+    prefix: /{_locale}
+    requirements:
+        _locale: '%app.locales_requirement%'
+    trailing_slash_on_root: false
+
+# Back-office : toujours en français, sans préfixe.
+controllers_admin:
+    resource:
+        path: ../src/Controller/Admin/
+        namespace: App\Controller\Admin
+    type: attribute
+
+# Routes sans préfixe de langue : racine « / » et futurs webhooks de paiement.
+controllers_unlocalized:
+    resource:
+        path: ../src/Controller/Unlocalized/
+        namespace: App\Controller\Unlocalized
+    type: attribute

@@ -1,10 +1,10 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Connexion : Instruments Oriental{% endblock %}
+{% block title %}{{ 'login.meta.title'|trans({brand: 'brand.name'|trans}) }}{% endblock %}
 
 {% block body %}
     <section class="form-page">
-        <h1>Connexion</h1>
+        <h1>{{ 'login.heading'|trans }}</h1>
 
         {% if error %}
             <p class="alert alert--error" role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</p>
@@ -12,17 +12,17 @@
 
         <form method="post" class="form">
             <div class="form__row">
-                <label for="username">Adresse e-mail</label>
-                <input type="email" id="username" name="_username" value="{{ last_username }}" autocomplete="email" required autofocus>
+                <label for="username">{{ 'login.email'|trans }}</label>
+                <input type="email" id="username" name="_username" value="{{ last_username }}" dir="ltr" autocomplete="email" required autofocus>
             </div>
             <div class="form__row">
-                <label for="password">Mot de passe</label>
-                <input type="password" id="password" name="_password" autocomplete="current-password" required>
+                <label for="password">{{ 'login.password'|trans }}</label>
+                <input type="password" id="password" name="_password" dir="ltr" autocomplete="current-password" required>
             </div>
             <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-            <button class="button" type="submit">Se connecter</button>
+            <button class="button" type="submit">{{ 'login.submit'|trans }}</button>
         </form>
 
-        <p class="muted">Pas encore de compte ? <a href="{{ path('app_register') }}">Inscrivez-vous</a>.</p>
+        <p class="muted">{{ 'login.no_account'|trans }} <a href="{{ path('app_register') }}">{{ 'login.register_link'|trans }}</a>.</p>
     </section>
 {% endblock %}

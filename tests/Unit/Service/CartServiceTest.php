@@ -179,10 +179,13 @@ final class CartServiceTest extends TestCase
     {
         $id = $this->produit(1000, 0)->getId()->toRfc4122();
 
-        $this->expectException(CartException::class);
-        $this->expectExceptionMessageMatches('/rupture de stock/');
-
-        $this->service()->add($id);
+        try {
+            $this->service()->add($id);
+            self::fail('Un produit en rupture de stock doit être refusé.');
+        } catch (CartException $e) {
+            self::assertSame('cart.error.out_of_stock', $e->getTranslatable()->getMessage(), 'La clé de traduction doit désigner la rupture de stock.');
+            self::assertArrayHasKey('name', $e->getTranslatable()->getParameters());
+        }
     }
 
     public function testLaCinquanteEtUniemeLigneEstRefusee(): void
@@ -342,7 +345,8 @@ final class CartServiceTest extends TestCase
         $recap = $service->getSummary();
 
         self::assertTrue($recap->isEmpty());
-        self::assertStringContainsString('Duduk', $recap->notices[0]);
+        self::assertSame('cart.notice.product_removed', $recap->notices[0]->getMessage(), 'La notice doit être un message traduisible.');
+        self::assertSame('Duduk', $recap->notices[0]->getParameters()['name'] ?? null, 'La notice doit nommer le produit retiré.');
         self::assertSame([], $this->panierEnSession());
     }
 

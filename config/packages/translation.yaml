@@ -1,5 +1,9 @@
 framework:
     default_locale: fr
+    enabled_locales: '%app.locales%'
     translator:
         default_path: '%kernel.project_dir%/translations'
+        # Toute clé absente d'un catalogue retombe sur le français (référence).
+        fallbacks:
+            - fr
         providers:

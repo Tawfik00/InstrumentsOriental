@@ -16,6 +16,7 @@ use App\Model\Cart\CartSummary;
 use App\Repository\ProductRepository;
 use App\Service\CartService;
 use App\Service\CheckoutService;
+use App\Tests\Support\TraductionFrancaiseTrait;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -32,6 +33,7 @@ final class CheckoutServiceTest extends KernelTestCase
 {
     use Factories;
     use ResetDatabase;
+    use TraductionFrancaiseTrait;
 
     private CartService $panier;
     private CheckoutService $checkout;
@@ -148,7 +150,7 @@ final class CheckoutServiceTest extends KernelTestCase
             $this->checkout->checkout($this->client, str_repeat('a', 64));
             self::fail('Un panier vide aurait dû lever une CheckoutException.');
         } catch (CheckoutException $e) {
-            self::assertSame('Votre panier est vide.', $e->getMessage());
+            self::assertSame('Votre panier est vide.', self::enFrancais($e->getTranslatable()));
         }
 
         self::assertSame(0, $this->nombreDeCommandes());
@@ -163,7 +165,7 @@ final class CheckoutServiceTest extends KernelTestCase
             $this->checkout->checkout($this->client, str_repeat('0', 64));
             self::fail('Une empreinte erronée aurait dû lever une CheckoutException.');
         } catch (CheckoutException $e) {
-            self::assertStringContainsString('Votre panier a été modifié', $e->getMessage());
+            self::assertStringContainsString('Votre panier a été modifié', self::enFrancais($e->getTranslatable()));
         }
 
         self::assertSame(1, $this->panier->getItemCount(), 'Le panier doit être conservé.');
@@ -184,7 +186,7 @@ final class CheckoutServiceTest extends KernelTestCase
             $this->checkout->checkout($this->client, $empreinteDuRecapitulatif);
             self::fail('Un prix modifié aurait dû lever une CheckoutException.');
         } catch (CheckoutException $e) {
-            self::assertStringContainsString('Votre panier a été modifié', $e->getMessage());
+            self::assertStringContainsString('Votre panier a été modifié', self::enFrancais($e->getTranslatable()));
         }
 
         self::assertSame(1, $this->panier->getItemCount());
@@ -232,7 +234,7 @@ final class CheckoutServiceTest extends KernelTestCase
             $this->checkoutAvecRecapitulatifPerime($perime);
             self::fail('Un stock insuffisant aurait dû lever une CheckoutException.');
         } catch (CheckoutException $e) {
-            self::assertSame('Stock insuffisant pour « Oud » : 3 demandé(s), 1 disponible(s).', $e->getMessage());
+            self::assertSame('Stock insuffisant pour « Oud » : 3 demandé(s), 1 disponible(s).', self::enFrancais($e->getTranslatable()));
         }
 
         self::assertSame(0, $this->nombreDeCommandes());
@@ -253,7 +255,7 @@ final class CheckoutServiceTest extends KernelTestCase
             $this->checkoutAvecRecapitulatifPerime($perime);
             self::fail('Un produit inactif aurait dû lever une CheckoutException.');
         } catch (CheckoutException $e) {
-            self::assertSame('« Oud » n\'est plus disponible.', $e->getMessage());
+            self::assertSame('« Oud » n\'est plus disponible.', self::enFrancais($e->getTranslatable()));
         }
 
         self::assertSame(0, $this->nombreDeCommandes());
@@ -298,7 +300,7 @@ final class CheckoutServiceTest extends KernelTestCase
             $this->checkout->checkout($this->client, $empreinte);
             self::fail('Une quantité ramenée par le panier aurait dû lever une CheckoutException.');
         } catch (CheckoutException $e) {
-            self::assertStringContainsString('Votre panier a été modifié', $e->getMessage());
+            self::assertStringContainsString('Votre panier a été modifié', self::enFrancais($e->getTranslatable()));
         }
 
         self::assertSame(0, $this->nombreDeCommandes());
@@ -319,7 +321,7 @@ final class CheckoutServiceTest extends KernelTestCase
             $this->checkout->checkout($this->client, $empreinte);
             self::fail('Un produit inactif aurait dû lever une CheckoutException.');
         } catch (CheckoutException $e) {
-            self::assertSame('Votre panier est vide.', $e->getMessage());
+            self::assertSame('Votre panier est vide.', self::enFrancais($e->getTranslatable()));
         }
 
         self::assertSame(0, $this->nombreDeCommandes());

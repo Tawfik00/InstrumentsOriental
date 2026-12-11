@@ -83,6 +83,18 @@ jobs:
           php bin/console lint:twig templates/
           php bin/console lint:yaml config/ --parse-tags
 
+      - name: Traductions manquantes (messages, validators, emails)
+        # Limité à nos domaines : le back-office EasyAdmin reste en français et signalerait
+        # des clés qui ne nous concernent pas. « messages » couvre messages+intl-icu.
+        run: |
+          status=0
+          for locale in fr en ar; do
+            for domain in messages validators emails; do
+              php bin/console debug:translation "$locale" --only-missing --domain="$domain" || status=1
+            done
+          done
+          exit "$status"
+
       - name: Cache de dev (requis par PHPStan)
         run: php bin/console cache:warmup --env=dev
 

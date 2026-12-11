@@ -1,0 +1,220 @@
+# Catalogue français : référence des clés (ADR 0007). Format ICU MessageFormat.
+# Les noms de produits et de catégories ne sont pas traduits (catalogue monolingue).
+brand:
+    name: "Instruments Oriental"
+    first: "Instruments"
+    second: "Oriental"
+
+nav:
+    label:
+        main: "Navigation principale"
+        account: "Compte"
+        language: "Langue"
+    home: "Accueil"
+    catalogue: "Catalogue"
+    my_account: "Mon compte"
+    admin: "Administration"
+    logout: "Déconnexion"
+    login: "Connexion"
+    register: "Inscription"
+
+footer:
+    tagline: "{brand} : oud, qanûn, ney, derbouka, daf, riq, duduk."
+    demo: "Boutique de démonstration : aucun paiement réel."
+
+home:
+    meta:
+        title: "{brand} : instruments de musique orientaux d'exception"
+    hero:
+        title: "Instruments de musique orientaux d'exception"
+        lead: "Oud, qanûn, ney, derbouka, daf, riq, duduk : des instruments choisis pour les passionnés."
+        cta: "Découvrir le catalogue"
+    latest:
+        title: "Dernières nouveautés"
+        empty: "Aucun instrument disponible pour le moment."
+
+catalogue:
+    title: "Catalogue"
+    image:
+        placeholder: "Image à venir"
+    stock:
+        in: "En stock"
+        out: "Rupture de stock"
+    filters:
+        label: "Filtrer par catégorie"
+        all: "Tous"
+    empty: "Aucun instrument dans cette sélection."
+    pagination:
+        label: "Pagination"
+        previous: "← Précédent"
+        next: "Suivant →"
+        page: "Page {page} sur {pages}"
+
+cart:
+    meta:
+        title: "Panier · {brand}"
+    heading: "Votre panier"
+    counter: "Panier ({count})"
+    add:
+        quantity: "Quantité"
+        button: "Ajouter au panier"
+    table:
+        item: "Article"
+        unit_price: "Prix unitaire"
+        quantity: "Quantité"
+        subtotal: "Sous-total"
+        actions: "Actions"
+    line:
+        decrease: "Diminuer la quantité de {name}"
+        increase: "Augmenter la quantité de {name}"
+        remove_label: "Retirer {name} du panier"
+        remove: "Retirer"
+    total: "Total :"
+    clear: "Vider le panier"
+    checkout: "Commander"
+    checkout_login: "Se connecter pour commander"
+    flash:
+        empty: "Votre panier est vide."
+    error:
+        quantity_min: "La quantité doit être au moins égale à 1."
+        out_of_stock: "« {name} » est en rupture de stock."
+        unavailable: "Ce produit n'est plus disponible."
+        max_lines: "Le panier est limité à {max} articles différents."
+        not_found: "Produit introuvable."
+    notice:
+        item_removed: "Un article n'est plus disponible et a été retiré du panier."
+        product_removed: "« {name} » n'est plus disponible et a été retiré du panier."
+        quantity_capped: "Quantité de « {name} » ramenée à {max} (stock disponible)."
+    live:
+        quantity_limited: "Quantité limitée à {max} pour cet article."
+        added: "Ajouté au panier."
+        invalid_quantity: "Quantité invalide."
+
+checkout:
+    meta:
+        title: "Récapitulatif de commande · {brand}"
+    heading: "Récapitulatif de votre commande"
+    edit_cart: "Modifier le panier"
+    confirm: "Confirmer la commande"
+    flash:
+        registered: "Commande n° {reference} enregistrée. Il ne reste plus qu'à la payer."
+    error:
+        empty_cart: "Votre panier est vide."
+        cart_changed: "Votre panier a été modifié (prix, quantités ou disponibilité). Vérifiez-le avant de confirmer."
+        item_unavailable: "Un article n'est plus disponible."
+        product_unavailable: "« {name} » n'est plus disponible."
+        insufficient_stock: "Stock insuffisant pour « {name} » : {requested} demandé(s), {available} disponible(s)."
+        transition_refused: "La commande ne peut pas être validée : {reason}"
+
+order:
+    meta:
+        title: "Commande n° {reference} · {brand}"
+    heading: "Commande n°"
+    placed_on: "Passée le {date}"
+    status:
+        heading: "Statut :"
+        cart: "Panier"
+        pending_payment: "En attente de paiement"
+        paid: "Payée"
+        shipped: "Expédiée"
+        cancelled: "Annulée"
+        refunded: "Remboursée"
+    pending: "En attente de paiement."
+    pay: "Payer"
+    back: "Retour à mon compte"
+
+payment:
+    meta:
+        title: "Paiement (simulation) · {brand}"
+    fake:
+        banner: "Passerelle de paiement factice — aucune transaction réelle n'est effectuée."
+        heading: "Paiement sécurisé (simulation)"
+        order: "Commande n°"
+        items: "{count} article(s)"
+        total: "Total à payer :"
+        succeed: "Simuler succès"
+        decline: "Simuler échec (fonds insuffisants)"
+        abandon: "Simuler abandon"
+        back: "Retour à ma commande"
+    flash:
+        not_pending: "Cette commande n'est pas en attente de paiement."
+        paid: "Paiement accepté. Un e-mail de confirmation vous a été envoyé."
+        already_paid: "Cette commande est déjà payée."
+        declined: "Paiement refusé : fonds insuffisants. Votre commande reste en attente de paiement, vous pouvez réessayer."
+        cancelled: "Paiement abandonné : la commande a été annulée."
+    error:
+        not_payable: "Cette commande n'est pas en attente de paiement."
+        cancelled: "Cette commande a été annulée : elle ne peut plus être payée."
+        refused: "Paiement impossible : {reason} Vous pouvez annuler la commande depuis la page de paiement."
+        stock_changed: "Paiement impossible : le stock d'un article a changé. Vous pouvez annuler la commande depuis la page de paiement."
+        retry: "Le paiement n'a pas pu être finalisé, veuillez réessayer."
+
+account:
+    meta:
+        title: "Mon compte : {brand}"
+    name: "Nom"
+    email: "Adresse e-mail"
+    orders:
+        title: "Mes commandes"
+        empty: "Vous n'avez pas encore passé de commande."
+        date: "Date"
+        order: "Commande"
+        status: "Statut"
+        total: "Total"
+        number: "n°"
+
+login:
+    meta:
+        title: "Connexion : {brand}"
+    heading: "Connexion"
+    email: "Adresse e-mail"
+    password: "Mot de passe"
+    submit: "Se connecter"
+    no_account: "Pas encore de compte ?"
+    register_link: "Inscrivez-vous"
+
+register:
+    meta:
+        title: "Inscription : {brand}"
+    heading: "Créer un compte"
+    submit: "S'inscrire"
+    have_account: "Déjà inscrit ?"
+    login_link: "Connectez-vous"
+    flash:
+        rate_limited: "Trop de tentatives d'inscription. Veuillez réessayer plus tard."
+        welcome: "Bienvenue, votre compte a bien été créé."
+    form:
+        first_name:
+            label: "Prénom"
+        last_name:
+            label: "Nom"
+        email:
+            label: "Adresse e-mail"
+        password:
+            label: "Mot de passe"
+            help: "12 caractères minimum, en mélangeant majuscules, minuscules, chiffres et symboles."
+        password_confirm:
+            label: "Confirmer le mot de passe"
+
+workflow:
+    blocker:
+        default: "transition refusée."
+        order_empty: "La commande ne contient aucun article."
+        product_unavailable: "« {name} » n'est plus disponible."
+        insufficient_stock: "Stock insuffisant pour « {name} » : {requested} demandé(s), {available} disponible(s)."
+
+rate_limit:
+    too_many: "Trop de tentatives, réessayez plus tard."
+
+error:
+    code: "Erreur {code}"
+    home: "Retour à l'accueil"
+    generic:
+        title: "Une erreur est survenue"
+        text: "Un problème technique empêche d'afficher cette page. Veuillez réessayer dans quelques instants."
+    "404":
+        title: "Page introuvable"
+        text: "La page demandée n'existe pas ou n'est plus disponible."
+    "403":
+        title: "Accès refusé"
+        text: "Vous n'avez pas l'autorisation d'accéder à cette page."

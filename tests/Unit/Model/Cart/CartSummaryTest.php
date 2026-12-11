@@ -8,6 +8,7 @@ use App\Entity\Product;
 use App\Model\Cart\CartLine;
 use App\Model\Cart\CartSummary;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Translation\TranslatableMessage;
 
 final class CartSummaryTest extends TestCase
 {
@@ -22,11 +23,12 @@ final class CartSummaryTest extends TestCase
     public function testUnRecapitulatifAvecUneLigneNEstPasVide(): void
     {
         $produit = (new Product())->setName('Ney')->setPriceInCents(4500)->setStock(2);
-        $recap = new CartSummary([new CartLine($produit, 1)], 4500, 1, ['info']);
+        $notice = new TranslatableMessage('cart.notice.item_removed');
+        $recap = new CartSummary([new CartLine($produit, 1)], 4500, 1, [$notice]);
 
         self::assertFalse($recap->isEmpty(), 'Un récapitulatif avec une ligne ne doit pas être vide.');
         self::assertSame(4500, $recap->totalInCents);
         self::assertSame(1, $recap->itemCount);
-        self::assertSame(['info'], $recap->notices);
+        self::assertSame([$notice], $recap->notices);
     }
 }

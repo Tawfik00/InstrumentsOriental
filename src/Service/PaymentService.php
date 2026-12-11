@@ -16,6 +16,7 @@ use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Workflow\Exception\NotEnabledTransitionException;
 use Symfony\Component\Workflow\WorkflowInterface;
 
@@ -111,7 +112,7 @@ class PaymentService
                 break;
             }
 
-            throw PaymentException::refused($blocker?->getMessage() ?? 'transition refusée.');
+            throw PaymentException::refused(null === $blocker ? null : new TranslatableMessage($blocker->getMessage(), $blocker->getParameters()));
         } catch (PaymentException $e) { // @phpstan-ignore catch.neverThrown (levée par les abonnés du workflow)
             throw $e;
         } catch (\DomainException) { // @phpstan-ignore catch.neverThrown (levée par les abonnés du workflow)

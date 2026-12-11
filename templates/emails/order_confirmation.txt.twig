@@ -1,15 +1,15 @@
-Commande n° {{ reference }}
+{{ 'confirmation.title'|trans({reference: reference}, 'emails') }}
 
-Bonjour {{ customerName }},
+{{ 'confirmation.greeting'|trans({name: customerName}, 'emails') }}
 
-Votre paiement a été accepté. Merci pour votre commande !
+{{ 'confirmation.accepted'|trans({}, 'emails') }}
 
 {% for line in lines %}
 - {{ line.name }} : {{ line.quantity }} x {{ line.unitPriceInCents|price }} = {{ line.lineTotalInCents|price }}
 {% endfor %}
 
-Total : {{ totalInCents|price }}
+{{ 'confirmation.total'|trans({}, 'emails') }} {{ totalInCents|price }}
 
-Suivre ma commande : {{ orderUrl }}
+{{ 'confirmation.track_text'|trans({}, 'emails') }} {{ orderUrl }}
 
-Boutique de démonstration — aucun paiement réel n'a été effectué.
+{{ 'confirmation.demo'|trans({}, 'emails') }}

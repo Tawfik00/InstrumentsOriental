@@ -1,0 +1,219 @@
+# English catalogue (ICU MessageFormat). Product and category names are not translated.
+brand:
+    name: "Instruments Oriental"
+    first: "Instruments"
+    second: "Oriental"
+
+nav:
+    label:
+        main: "Main navigation"
+        account: "Account"
+        language: "Language"
+    home: "Home"
+    catalogue: "Catalogue"
+    my_account: "My account"
+    admin: "Administration"
+    logout: "Log out"
+    login: "Log in"
+    register: "Sign up"
+
+footer:
+    tagline: "{brand}: oud, qanun, ney, darbuka, daf, riq, duduk."
+    demo: "Demo shop: no real payment is made."
+
+home:
+    meta:
+        title: "{brand}: exceptional Oriental musical instruments"
+    hero:
+        title: "Exceptional Oriental musical instruments"
+        lead: "Oud, qanun, ney, darbuka, daf, riq, duduk: instruments chosen for enthusiasts."
+        cta: "Discover the catalogue"
+    latest:
+        title: "Latest arrivals"
+        empty: "No instrument is available at the moment."
+
+catalogue:
+    title: "Catalogue"
+    image:
+        placeholder: "Image coming soon"
+    stock:
+        in: "In stock"
+        out: "Out of stock"
+    filters:
+        label: "Filter by category"
+        all: "All"
+    empty: "No instrument in this selection."
+    pagination:
+        label: "Pagination"
+        previous: "← Previous"
+        next: "Next →"
+        page: "Page {page} of {pages}"
+
+cart:
+    meta:
+        title: "Cart · {brand}"
+    heading: "Your cart"
+    counter: "Cart ({count})"
+    add:
+        quantity: "Quantity"
+        button: "Add to cart"
+    table:
+        item: "Item"
+        unit_price: "Unit price"
+        quantity: "Quantity"
+        subtotal: "Subtotal"
+        actions: "Actions"
+    line:
+        decrease: "Decrease the quantity of {name}"
+        increase: "Increase the quantity of {name}"
+        remove_label: "Remove {name} from the cart"
+        remove: "Remove"
+    total: "Total:"
+    clear: "Empty the cart"
+    checkout: "Check out"
+    checkout_login: "Log in to check out"
+    flash:
+        empty: "Your cart is empty."
+    error:
+        quantity_min: "The quantity must be at least 1."
+        out_of_stock: "“{name}” is out of stock."
+        unavailable: "This product is no longer available."
+        max_lines: "The cart is limited to {max} different items."
+        not_found: "Product not found."
+    notice:
+        item_removed: "An item is no longer available and was removed from the cart."
+        product_removed: "“{name}” is no longer available and was removed from the cart."
+        quantity_capped: "Quantity of “{name}” reduced to {max} (available stock)."
+    live:
+        quantity_limited: "Quantity limited to {max} for this item."
+        added: "Added to the cart."
+        invalid_quantity: "Invalid quantity."
+
+checkout:
+    meta:
+        title: "Order summary · {brand}"
+    heading: "Your order summary"
+    edit_cart: "Edit the cart"
+    confirm: "Confirm the order"
+    flash:
+        registered: "Order no. {reference} registered. It only remains to pay for it."
+    error:
+        empty_cart: "Your cart is empty."
+        cart_changed: "Your cart has changed (prices, quantities or availability). Please review it before confirming."
+        item_unavailable: "An item is no longer available."
+        product_unavailable: "“{name}” is no longer available."
+        insufficient_stock: "{available, plural, =0 {Insufficient stock for “{name}”: {requested} requested, none available.} one {Insufficient stock for “{name}”: {requested} requested, only # available.} other {Insufficient stock for “{name}”: {requested} requested, only # available.}}"
+        transition_refused: "The order cannot be validated: {reason}"
+
+order:
+    meta:
+        title: "Order no. {reference} · {brand}"
+    heading: "Order no."
+    placed_on: "Placed on {date}"
+    status:
+        heading: "Status:"
+        cart: "Cart"
+        pending_payment: "Awaiting payment"
+        paid: "Paid"
+        shipped: "Shipped"
+        cancelled: "Cancelled"
+        refunded: "Refunded"
+    pending: "Awaiting payment."
+    pay: "Pay"
+    back: "Back to my account"
+
+payment:
+    meta:
+        title: "Payment (simulation) · {brand}"
+    fake:
+        banner: "Fake payment gateway — no real transaction takes place."
+        heading: "Secure payment (simulation)"
+        order: "Order no."
+        items: "{count, plural, one {# item} other {# items}}"
+        total: "Total to pay:"
+        succeed: "Simulate success"
+        decline: "Simulate failure (insufficient funds)"
+        abandon: "Simulate abandonment"
+        back: "Back to my order"
+    flash:
+        not_pending: "This order is not awaiting payment."
+        paid: "Payment accepted. A confirmation e-mail has been sent to you."
+        already_paid: "This order has already been paid."
+        declined: "Payment declined: insufficient funds. Your order remains awaiting payment, you can try again."
+        cancelled: "Payment abandoned: the order has been cancelled."
+    error:
+        not_payable: "This order is not awaiting payment."
+        cancelled: "This order has been cancelled: it can no longer be paid."
+        refused: "Payment impossible: {reason} You can cancel the order from the payment page."
+        stock_changed: "Payment impossible: the stock of an item has changed. You can cancel the order from the payment page."
+        retry: "The payment could not be completed, please try again."
+
+account:
+    meta:
+        title: "My account: {brand}"
+    name: "Name"
+    email: "E-mail address"
+    orders:
+        title: "My orders"
+        empty: "You have not placed any order yet."
+        date: "Date"
+        order: "Order"
+        status: "Status"
+        total: "Total"
+        number: "no."
+
+login:
+    meta:
+        title: "Log in: {brand}"
+    heading: "Log in"
+    email: "E-mail address"
+    password: "Password"
+    submit: "Log in"
+    no_account: "No account yet?"
+    register_link: "Sign up"
+
+register:
+    meta:
+        title: "Sign up: {brand}"
+    heading: "Create an account"
+    submit: "Sign up"
+    have_account: "Already registered?"
+    login_link: "Log in"
+    flash:
+        rate_limited: "Too many sign-up attempts. Please try again later."
+        welcome: "Welcome, your account has been created."
+    form:
+        first_name:
+            label: "First name"
+        last_name:
+            label: "Last name"
+        email:
+            label: "E-mail address"
+        password:
+            label: "Password"
+            help: "At least 12 characters, mixing upper and lower case letters, digits and symbols."
+        password_confirm:
+            label: "Confirm the password"
+
+workflow:
+    blocker:
+        default: "transition refused."
+        order_empty: "The order contains no item."
+        product_unavailable: "“{name}” is no longer available."
+        insufficient_stock: "{available, plural, =0 {Insufficient stock for “{name}”: {requested} requested, none available.} one {Insufficient stock for “{name}”: {requested} requested, only # available.} other {Insufficient stock for “{name}”: {requested} requested, only # available.}}"
+
+rate_limit:
+    too_many: "Too many attempts, please try again later."
+
+error:
+    code: "Error {code}"
+    home: "Back to the home page"
+    generic:
+        title: "An error occurred"
+        text: "A technical problem prevents this page from being displayed. Please try again in a few moments."
+    "404":
+        title: "Page not found"
+        text: "The requested page does not exist or is no longer available."
+    "403":
+        title: "Access denied"
+        text: "You are not allowed to access this page."

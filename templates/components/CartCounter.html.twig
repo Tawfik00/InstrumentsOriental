@@ -1,3 +1,3 @@
 <span {{ attributes }}>
-    <a href="{{ path('app_cart') }}" aria-live="polite">Panier ({{ this.count }})</a>
+    <a href="{{ path('app_cart') }}" aria-live="polite">{{ 'cart.counter'|trans({count: this.count}) }}</a>
 </span>

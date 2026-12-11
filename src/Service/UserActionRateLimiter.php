@@ -12,7 +12,8 @@ use Symfony\Component\RateLimiter\RateLimiterFactory;
  */
 final class UserActionRateLimiter
 {
-    public const string MESSAGE = 'Trop de tentatives, réessayez plus tard.';
+    /** Clé de traduction du refus (domaine `messages`). */
+    public const string MESSAGE = 'rate_limit.too_many';
 
     public function __construct(
         private readonly RateLimiterFactory $checkoutLimiter,

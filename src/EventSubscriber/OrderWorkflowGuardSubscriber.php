@@ -11,6 +11,8 @@ use Symfony\Component\Workflow\TransitionBlocker;
 
 /**
  * Gardes métier : une commande vide ne peut pas être validée ; un paiement exige des produits disponibles en stock.
+ *
+ * Le message d'un blocage est une clé de traduction (domaine `messages`), ses paramètres sont dans le blocage (ADR 0007).
  */
 final class OrderWorkflowGuardSubscriber
 {
@@ -23,7 +25,7 @@ final class OrderWorkflowGuardSubscriber
         }
 
         if ($order->getItems()->isEmpty() || $order->getTotalInCents() <= 0) {
-            $event->addTransitionBlocker(new TransitionBlocker('La commande ne contient aucun article.', 'order_empty'));
+            $event->addTransitionBlocker(new TransitionBlocker('workflow.blocker.order_empty', 'order_empty'));
         }
     }
 
@@ -44,8 +46,9 @@ final class OrderWorkflowGuardSubscriber
 
             if (null === $product || !$product->isActive()) {
                 $event->addTransitionBlocker(new TransitionBlocker(
-                    \sprintf('« %s » n\'est plus disponible.', $item->getProductName()),
+                    'workflow.blocker.product_unavailable',
                     'product_unavailable',
+                    ['name' => $item->getProductName()],
                 ));
 
                 continue;
@@ -53,8 +56,9 @@ final class OrderWorkflowGuardSubscriber
 
             if ($product->getStock() < $item->getQuantity()) {
                 $event->addTransitionBlocker(new TransitionBlocker(
-                    \sprintf('Stock insuffisant pour « %s » : %d demandé(s), %d disponible(s).', $item->getProductName(), $item->getQuantity(), $product->getStock()),
+                    'workflow.blocker.insufficient_stock',
                     'insufficient_stock',
+                    ['name' => $item->getProductName(), 'requested' => $item->getQuantity(), 'available' => $product->getStock()],
                 ));
             }
         }

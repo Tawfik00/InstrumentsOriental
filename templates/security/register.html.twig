@@ -1,16 +1,16 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Inscription : Instruments Oriental{% endblock %}
+{% block title %}{{ 'register.meta.title'|trans({brand: 'brand.name'|trans}) }}{% endblock %}
 
 {% block body %}
     <section class="form-page">
-        <h1>Créer un compte</h1>
+        <h1>{{ 'register.heading'|trans }}</h1>
 
         {{ form_start(form, {attr: {class: 'form', novalidate: 'novalidate'}}) }}
             {{ form_widget(form) }}
-            <button class="button" type="submit">S'inscrire</button>
+            <button class="button" type="submit">{{ 'register.submit'|trans }}</button>
         {{ form_end(form) }}
 
-        <p class="muted">Déjà inscrit ? <a href="{{ path('app_login') }}">Connectez-vous</a>.</p>
+        <p class="muted">{{ 'register.have_account'|trans }} <a href="{{ path('app_login') }}">{{ 'register.login_link'|trans }}</a>.</p>
     </section>
 {% endblock %}

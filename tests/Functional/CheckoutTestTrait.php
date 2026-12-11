@@ -59,7 +59,7 @@ trait CheckoutTestTrait
      */
     private function lireFormulaireDeConfirmation(KernelBrowser $client): array
     {
-        $crawler = $client->request('GET', '/commande/recapitulatif');
+        $crawler = $client->request('GET', '/fr/commande/recapitulatif');
         self::assertResponseIsSuccessful();
 
         return [
@@ -75,7 +75,7 @@ trait CheckoutTestTrait
      */
     private function lireFormulaireDePaiement(KernelBrowser $client, Order $commande): array
     {
-        $crawler = $client->request('GET', '/commande/'.$commande->getId()->toRfc4122().'/paiement/simulation');
+        $crawler = $client->request('GET', '/fr/commande/'.$commande->getId()->toRfc4122().'/paiement/simulation');
         self::assertResponseIsSuccessful();
 
         return ['_token' => (string) $crawler->filter('input[name="_token"]')->attr('value')];
