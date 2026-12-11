@@ -1,11 +1,11 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ product.name }} · Instruments Oriental{% endblock %}
+{% block title %}{{ product.name }} · {{ 'brand.name'|trans }}{% endblock %}
 
 {% block body %}
     <p class="breadcrumb">
-        <a href="{{ path('app_catalogue') }}">Catalogue</a> /
-        <a href="{{ path('app_catalogue_category', {slug: product.category.slug}) }}">{{ product.category.name }}</a>
+        <a href="{{ path('app_catalogue') }}">{{ 'catalogue.title'|trans }}</a> /
+        <a href="{{ path('app_catalogue_category', {slug: product.category.slug}) }}"><bdi>{{ product.category.name }}</bdi></a>
     </p>
 
     <article class="product">
@@ -13,17 +13,17 @@
             {% if product.imageFilename %}
                 <img src="{{ product.imageFilename|imagine_filter('product_detail') }}" alt="{{ product.name }}" width="800" height="600">
             {% else %}
-                <img src="{{ asset('images/placeholder.svg') }}" alt="Image à venir" width="800" height="600">
+                <img src="{{ asset('images/placeholder.svg') }}" alt="{{ 'catalogue.image.placeholder'|trans }}" width="800" height="600">
             {% endif %}
         </div>
         <div class="product__info">
-            <p class="card__category">{{ product.category.name }}</p>
-            <h1>{{ product.name }}</h1>
+            <p class="card__category"><bdi>{{ product.category.name }}</bdi></p>
+            <h1><bdi>{{ product.name }}</bdi></h1>
             <p class="product__price">{{ product.priceInCents|price }}</p>
             {% if product.stock > 0 %}
-                <p class="badge badge--ok">En stock</p>
+                <p class="badge badge--ok">{{ 'catalogue.stock.in'|trans }}</p>
             {% else %}
-                <p class="badge badge--out">Rupture de stock</p>
+                <p class="badge badge--out">{{ 'catalogue.stock.out'|trans }}</p>
             {% endif %}
             <div class="product__description">{{ product.description|nl2br }}</div>
             <twig:AddToCartButton :product="product" :showQuantity="true" />

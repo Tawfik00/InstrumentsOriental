@@ -30,6 +30,7 @@ Fichier : `.github/workflows/ci.yml` (un seul job, `qualite-et-tests`).
 | Audit Composer | `composer audit` | faille connue dans une dépendance : mettre à jour le paquet |
 | Audit AssetMapper | `php bin/console importmap:audit` | faille connue dans un paquet JavaScript de l'importmap |
 | Lints | `lint:container`, `lint:twig templates/`, `lint:yaml config/ --parse-tags` | injection de dépendances incohérente, syntaxe Twig ou YAML invalide |
+| Traductions | `debug:translation <fr\|en\|ar> --only-missing --domain=<messages\|validators\|emails>` | clé utilisée dans le code (Twig, PHP) mais absente d'un catalogue (code 65) : l'ajouter dans les trois langues |
 | Cache de dev | `cache:warmup --env=dev` | requis par PHPStan (`var/cache/dev/App_KernelDevDebugContainer.xml`) |
 | PHPStan | `composer phpstan` | erreur de typage (niveau 6) |
 | Style | `composer cs:check` | fichier non conforme : corriger avec `composer cs:fix` |
@@ -55,6 +56,9 @@ docker compose exec php php bin/console importmap:audit
 docker compose exec php php bin/console lint:container
 docker compose exec php php bin/console lint:twig templates/
 docker compose exec php php bin/console lint:yaml config/ --parse-tags
+for l in fr en ar; do for d in messages validators emails; do
+  docker compose exec php php bin/console debug:translation "$l" --only-missing --domain="$d"
+done; done
 docker compose exec php php bin/console cache:warmup --env=dev
 docker compose exec php composer phpstan
 docker compose exec php composer cs:check
@@ -80,6 +84,8 @@ docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest
 ```
 
 ## Limites connues
+
+- Le contrôle des traductions n'examine que les domaines `messages` (fichiers `messages+intl-icu.*`, le suffixe ICU est ignoré dans le nom du domaine), `validators` et `emails`, pour `fr`, `en` et `ar` ; EasyAdmin (back-office en français) est volontairement exclu. Il détecte les clés **utilisées dans le code** et absentes d'un catalogue ; il ne compare pas les catalogues entre eux et ne voit pas les clés construites dynamiquement (par exemple `order.status.*`) : une clé présente en `fr` mais oubliée en `en` / `ar` n'est signalée que si elle est référencée littéralement. Une clé absente d'un catalogue est signalée `missing` même si le repli `fr` la fournit.
 
 - La CI ne construit pas l'image `docker/php` : elle utilise PHP 8.5 de `setup-php`. Une divergence de version mineure ou d'extension avec l'image de dev reste possible (alternative si `setup-php` posait problème : construire `docker/php` dans le job).
 - Pas de couverture de code en CI (`coverage: none`) ; PCOV reste réservé au poste local.

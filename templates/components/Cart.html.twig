@@ -1,24 +1,24 @@
 {% set summary = this.summary %}
 <div {{ attributes }}>
     {% if message %}
-        <p class="alert alert--error" role="status">{{ message }}</p>
+        <p class="alert alert--error" role="status">{{ message|trans }}</p>
     {% endif %}
     {% for notice in summary.notices %}
-        <p class="alert" role="status">{{ notice }}</p>
+        <p class="alert" role="status">{{ notice|trans }}</p>
     {% endfor %}
 
     {% if summary.empty %}
-        <p>Votre panier est vide.</p>
-        <p><a class="button" href="{{ path('app_catalogue') }}">Découvrir le catalogue</a></p>
+        <p>{{ 'cart.flash.empty'|trans }}</p>
+        <p><a class="button" href="{{ path('app_catalogue') }}">{{ 'home.hero.cta'|trans }}</a></p>
     {% else %}
         <table class="cart-table">
             <thead>
                 <tr>
-                    <th scope="col">Article</th>
-                    <th scope="col">Prix unitaire</th>
-                    <th scope="col">Quantité</th>
-                    <th scope="col">Sous-total</th>
-                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    <th scope="col">{{ 'cart.table.item'|trans }}</th>
+                    <th scope="col">{{ 'cart.table.unit_price'|trans }}</th>
+                    <th scope="col">{{ 'cart.table.quantity'|trans }}</th>
+                    <th scope="col">{{ 'cart.table.subtotal'|trans }}</th>
+                    <th scope="col"><span class="visually-hidden">{{ 'cart.table.actions'|trans }}</span></th>
                 </tr>
             </thead>
             <tbody>
@@ -30,27 +30,27 @@
                             {% else %}
                                 <img src="{{ asset('images/placeholder.svg') }}" alt="" width="80" height="60" loading="lazy">
                             {% endif %}
-                            <a href="{{ path('app_product_show', {id: line.productId}) }}">{{ line.product.name }}</a>
+                            <a href="{{ path('app_product_show', {id: line.productId}) }}"><bdi>{{ line.product.name }}</bdi></a>
                         </td>
                         <td>{{ line.unitPriceInCents|price }}</td>
                         <td class="cart-table__qty">
-                            <button type="button" class="button button--small" aria-label="Diminuer la quantité de {{ line.product.name }}" {{ live_action('decrement', {productId: line.productId}) }}>−</button>
+                            <button type="button" class="button button--small" aria-label="{{ 'cart.line.decrease'|trans({name: line.product.name}) }}" {{ live_action('decrement', {productId: line.productId}) }}>−</button>
                             <span>{{ line.quantity }}</span>
-                            <button type="button" class="button button--small" aria-label="Augmenter la quantité de {{ line.product.name }}" {{ live_action('increment', {productId: line.productId}) }} {{ line.quantity >= line.maxQuantity ? 'disabled' }}>+</button>
+                            <button type="button" class="button button--small" aria-label="{{ 'cart.line.increase'|trans({name: line.product.name}) }}" {{ live_action('increment', {productId: line.productId}) }} {{ line.quantity >= line.maxQuantity ? 'disabled' }}>+</button>
                         </td>
                         <td>{{ line.subtotalInCents|price }}</td>
                         <td>
-                            <button type="button" class="button button--small button--ghost" aria-label="Retirer {{ line.product.name }} du panier" {{ live_action('remove', {productId: line.productId}) }}>Retirer</button>
+                            <button type="button" class="button button--small button--ghost" aria-label="{{ 'cart.line.remove_label'|trans({name: line.product.name}) }}" {{ live_action('remove', {productId: line.productId}) }}>{{ 'cart.line.remove'|trans }}</button>
                         </td>
                     </tr>
                 {% endfor %}
             </tbody>
         </table>
 
-        <p class="cart-total">Total : <strong>{{ summary.totalInCents|price }}</strong></p>
+        <p class="cart-total">{{ 'cart.total'|trans }} <strong>{{ summary.totalInCents|price }}</strong></p>
         <p class="cart-actions">
-            <button type="button" class="button button--ghost" {{ live_action('clear') }}>Vider le panier</button>
-            <a class="button" href="{{ path('app_checkout') }}">{{ is_granted('ROLE_USER') ? 'Commander' : 'Se connecter pour commander' }}</a>
+            <button type="button" class="button button--ghost" {{ live_action('clear') }}>{{ 'cart.clear'|trans }}</button>
+            <a class="button" href="{{ path('app_checkout') }}">{{ (is_granted('ROLE_USER') ? 'cart.checkout' : 'cart.checkout_login')|trans }}</a>
         </p>
     {% endif %}
 </div>

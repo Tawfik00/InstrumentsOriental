@@ -1,10 +1,14 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app.locale }}" dir="{{ locale_direction(app.locale) }}">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}Instruments Oriental{% endblock %}</title>
+        <title>{% block title %}{{ 'brand.name'|trans }}{% endblock %}</title>
         <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎶</text></svg>">
+        {% for hreflang, url in locale_switch_urls(true) %}
+            <link rel="alternate" hreflang="{{ hreflang }}" href="{{ url }}">
+        {% endfor %}
+        <link rel="alternate" hreflang="x-default" href="{{ url('app_root') }}">
         {% block stylesheets %}{% endblock %}
 
         {% block javascripts %}
@@ -14,29 +18,35 @@
     <body>
         <header class="site-header">
             <div class="container site-header__inner">
-                <a class="brand" href="{{ path('app_home') }}">Instruments <span>Oriental</span></a>
-                <nav class="main-nav" aria-label="Navigation principale">
-                    <a href="{{ path('app_home') }}">Accueil</a>
-                    <a href="{{ path('app_catalogue') }}">Catalogue</a>
+                <a class="brand" href="{{ path('app_home') }}">{{ 'brand.first'|trans }} <span>{{ 'brand.second'|trans }}</span></a>
+                <nav class="main-nav" aria-label="{{ 'nav.label.main'|trans }}">
+                    <a href="{{ path('app_home') }}">{{ 'nav.home'|trans }}</a>
+                    <a href="{{ path('app_catalogue') }}">{{ 'nav.catalogue'|trans }}</a>
                     {% for navCategory in nav_categories() %}
                         <a class="main-nav__category" href="{{ path('app_catalogue_category', {slug: navCategory.slug}) }}">{{ navCategory.name }}</a>
                     {% endfor %}
                 </nav>
-                <nav class="user-nav" aria-label="Compte">
+                <nav class="user-nav" aria-label="{{ 'nav.label.account'|trans }}">
                     <twig:CartCounter />
                     {% if is_granted('IS_AUTHENTICATED') %}
-                        <a href="{{ path('app_account') }}">Mon compte</a>
+                        <a href="{{ path('app_account') }}">{{ 'nav.my_account'|trans }}</a>
                         {% if is_granted('ROLE_ADMIN') %}
-                            <a href="/admin">Administration</a>
+                            <a href="/admin" lang="fr" dir="ltr">{{ 'nav.admin'|trans({}, 'messages', 'fr') }}</a>
                         {% endif %}
                         <form method="post" action="{{ path('app_logout') }}" class="logout-form">
                             <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
-                            <button type="submit" class="link-button">Déconnexion</button>
+                            <button type="submit" class="link-button">{{ 'nav.logout'|trans }}</button>
                         </form>
                     {% else %}
-                        <a href="{{ path('app_login') }}">Connexion</a>
-                        <a href="{{ path('app_register') }}">Inscription</a>
+                        <a href="{{ path('app_login') }}">{{ 'nav.login'|trans }}</a>
+                        <a href="{{ path('app_register') }}">{{ 'nav.register'|trans }}</a>
                     {% endif %}
+                </nav>
+                <nav class="lang-switcher" aria-label="{{ 'nav.label.language'|trans }}">
+                    {% set language_names = {fr: 'Français', en: 'English', ar: 'العربية'} %}
+                    {% for switch_locale, switch_url in locale_switch_urls() %}
+                        <a href="{{ switch_url }}" lang="{{ switch_locale }}" hreflang="{{ switch_locale }}"{% if switch_locale == app.locale %} aria-current="true"{% endif %}>{{ language_names[switch_locale] }}</a>
+                    {% endfor %}
                 </nav>
             </div>
         </header>
@@ -44,7 +54,7 @@
         <main class="container">
             {% for label, messages in app.flashes %}
                 {% for message in messages %}
-                    <p class="alert alert--{{ label }}" role="status">{{ message }}</p>
+                    <p class="alert alert--{{ label }}" role="status">{{ message|trans }}</p>
                 {% endfor %}
             {% endfor %}
 
@@ -53,8 +63,8 @@
 
         <footer class="site-footer">
             <div class="container">
-                <p>Instruments Oriental : oud, qanûn, ney, derbouka, daf, riq, duduk.</p>
-                <p class="muted">Boutique de démonstration : aucun paiement réel.</p>
+                <p>{{ 'footer.tagline'|trans({brand: 'brand.name'|trans}) }}</p>
+                <p class="muted">{{ 'footer.demo'|trans }}</p>
             </div>
         </footer>
     </body>

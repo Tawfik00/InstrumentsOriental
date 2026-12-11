@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-11 13:31** — Branche `feature/13-ci-preprod`. Étape 13, partie CI : `.github/workflows/ci.yml` et `docs/devops/github-actions.md` ; tous les contrôles de la CI passent en local (257 tests). Il reste à vérifier la première exécution sur GitHub (actionlint pas lancé) et à faire le déploiement VPS (`docs/devops/vps-preprod.md`). Ensuite : étape « Plus tard » traduction EN / AR (RTL) sur une nouvelle branche.
+- **2026-12-11 14:06** — Branche `feature/14-traduction`. Traduction de l'interface publique fr / en / ar avec RTL (ADR 0007) faite et vérifiée : 376 tests, audit sans faille haute (B2, B3 corrigés ; B1 reporté en préprod), contrôle CI des traductions manquantes. Restent : déploiement VPS de préproduction (étape 13), puis les autres étapes « Plus tard » (Stripe, expédition / remboursement).
 
 ## À faire
 
@@ -20,7 +20,8 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - [x] Paiement factice + audit de sécurité — `architecte` → `dev-symfony` → `testeur` / `auditeur-securite` → `dev-symfony` (vérifié 2026-12-03)
 - [x] Back-office EasyAdmin — `admin-crud` → `dev-symfony` (vérifié 2026-12-03)
 - [x] Qualité, audit complet, documentation (`overview.md`, `docker-setup.md`) — étape 12 (vérifié 2026-12-07)
-- [x] Mettre en place la CI GitHub Actions — étape 13 (vérifiée en local 2026-12-11, première exécution GitHub à contrôler)
+- [x] Mettre en place la CI GitHub Actions — étape 13 (verte sur GitHub 2026-12-11)
+- [x] Traduction de l'interface fr / en / ar + RTL — étape « Plus tard » (vérifiée 2026-12-11)
 - [ ] Déploiement sur le VPS de préproduction (`docs/devops/vps-preprod.md`)
 
 ## Décisions
@@ -50,11 +51,15 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Back-office : EasyAdmin 5 (`MenuItem::linkTo(Fqcn)`), suppression désactivée pour produits / catégories / utilisateurs, création d'utilisateur désactivée ; commandes en lecture seule, transitions admin `ship` / `refund` / `cancel` par `POST /admin/commandes/{id}/transition/{t}` + CSRF par commande et transition ; pas de garde de rôle dans le workflow (restriction au contrôleur, fixtures CLI) ; **pas de remise en stock au remboursement** (ajustement manuel) ; pas de slug produit (URL par UUID) ; image ≤ 2 Mo (2026-12-03).
 - Outillage qualité (choix humain) : PHPStan niveau 6 (`phpstan.dist.neon`, sans baseline, nécessite `cache:warmup` dev), PHP-CS-Fixer `@Symfony` + risky, `dama/doctrine-test-bundle`, PCOV désactivé par défaut ; scripts `composer phpstan`, `cs:check`, `cs:fix` (2026-12-07).
 - Sécurité étape 12 : limiteurs par utilisateur `checkout` 10/h et `payment` 30/h (`UserActionRateLimiter`, pool filesystem en test car les pools array sont réinitialisés à chaque requête) ; session sans hash (`User::__serialize()` CRC32C) ; images ≤ 4000×4000 ; ports Docker sur 127.0.0.1, phpMyAdmin en compte `app`, Mailpit épinglé v1.34.0 (2026-12-07).
+- Traduction (étape « Plus tard ») : locales `fr` (défaut) / `en` / `ar` en préfixe `/{_locale}` sur `src/Controller/` (imports par attributs, `Admin/` et `Unlocalized/` exclus), chemins non traduits, `/` → 302 selon Accept-Language ; `/{_locale}/_components` ; `access_control` couvrant formes préfixée et non préfixée ; interface seule (catalogue monolingue, aucune migration), back-office en français — ADR 0007 (2026-12-11).
+- Traductions : YAML, clés sémantiques, `messages` et `emails` en ICU, `validators` en format classique ; `TranslatableMessage` dans exceptions, flashes, notices et composants Live ; `OrderStatus` traduisible (label admin inchangé) ; test de parité des catalogues + `debug:translation --only-missing` en CI ; e-mail dans la locale de la requête de paiement (`TemplatedEmail::locale()`), pas de colonne `orders.locale` ; RTL par `dir` + propriétés logiques, polices arabes système, chiffres latins (`ar@numbers=latn`), filtre `price` localisé sans float — ADR 0007 (2026-12-11).
+- Traduction, choix humains : polices système pour l'arabe (aucune police web) ; marque traduite en arabe « الآلات الشرقية » (clés `brand.first` / `brand.second`), « Instruments Oriental » en fr et en (2026-12-11).
 - Mot de passe : 12 caractères minimum + `PasswordStrength` niveau WEAK (≥ 60 bits) — MEDIUM refusait quasiment tout mot de passe de 12-13 caractères ; choix humain « assouplir » (2026-12-02).
 
 ## Points ouverts
 
-- Traduction en arabe : écriture de droite à gauche (RTL) à prévoir dans les gabarits Twig et la feuille de style le moment venu (étape « Plus tard » de `PLAN.md`).
+- Traduction (ADR 0007) : textes arabes et anglais rédigés par un agent, relecture par un arabophone souhaitable avant la préprod ; contenu du catalogue resté en français sur /en et /ar ; colonne `orders.locale` à prévoir avec Stripe, un envoi asynchrone ou des e-mails déclenchés depuis l'admin (migration).
+- Audit traduction, B1 (bloquant en préprod) : l'en-tête Host est recopié dans les `hreflang` absolus et le lien de l'e-mail — configurer `trusted_hosts`, un `server_name` explicite dans nginx (default_server en 444), voire `router.default_uri`.
 - `README.md` : la ligne `[VOTRE CHOIX]` subsiste sous la liste des instruments (à retirer par l'humain).
 - Base de test `app_test` : résolu (étape 9). `OrderItemFactory` toujours non exercée par la story.
 - Branches numérotées avec un cran d'avance sur `PLAN.md` (`feature/04-install-bundles` = étape 3) : se fier au numéro d'étape du plan.

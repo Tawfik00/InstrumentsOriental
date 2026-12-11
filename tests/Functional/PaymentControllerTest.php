@@ -45,12 +45,12 @@ final class PaymentControllerTest extends WebTestCase
 
     private function url(Order $commande, string $suffixe = ''): string
     {
-        return '/commande/'.$commande->getId()->toRfc4122().'/paiement'.$suffixe;
+        return '/fr/commande/'.$commande->getId()->toRfc4122().'/paiement'.$suffixe;
     }
 
     private function urlCommande(Order $commande): string
     {
-        return '/compte/commandes/'.$commande->getId()->toRfc4122();
+        return '/fr/compte/commandes/'.$commande->getId()->toRfc4122();
     }
 
     /**
@@ -83,10 +83,10 @@ final class PaymentControllerTest extends WebTestCase
         $produit = ProductFactory::createOne(['priceInCents' => 129000, 'stock' => 4]);
         $this->connecterAvecPanier($client, UserFactory::createOne(), [$produit->getId()->toRfc4122() => 1]);
 
-        $client->request('POST', '/commande', $this->lireFormulaireDeConfirmation($client));
+        $client->request('POST', '/fr/commande', $this->lireFormulaireDeConfirmation($client));
         self::assertResponseStatusCodeSame(302);
         $debut = (string) $client->getResponse()->headers->get('Location');
-        self::assertMatchesRegularExpression('#^/commande/[0-9a-f-]{36}/paiement$#', $debut);
+        self::assertMatchesRegularExpression('#^/fr/commande/[0-9a-f-]{36}/paiement$#', $debut);
 
         $client->followRedirect();
         self::assertResponseRedirects(null, 302, 'Le point d\'entrée doit rediriger vers la passerelle.');
@@ -272,11 +272,11 @@ final class PaymentControllerTest extends WebTestCase
 
         foreach (['', '/simulation'] as $suffixe) {
             $client->request('GET', $this->url($commande, $suffixe));
-            self::assertResponseRedirects('/connexion', 302, 'Un anonyme doit être renvoyé vers la connexion.');
+            self::assertResponseRedirects('/fr/connexion', 302, 'Un anonyme doit être renvoyé vers la connexion.');
         }
 
         $client->request('POST', $this->url($commande, '/simulation'), ['_token' => 'x', 'outcome' => 'succeeded']);
-        self::assertResponseRedirects('/connexion');
+        self::assertResponseRedirects('/fr/connexion');
         self::assertSame('pending_payment', $this->statut($commande));
     }
 
@@ -299,13 +299,13 @@ final class PaymentControllerTest extends WebTestCase
         $client = static::createClient();
         $client->loginUser(UserFactory::createOne());
 
-        $client->request('GET', '/commande/'.self::UUID_INEXISTANT.'/paiement');
+        $client->request('GET', '/fr/commande/'.self::UUID_INEXISTANT.'/paiement');
         self::assertResponseStatusCodeSame(404);
 
-        $client->request('GET', '/commande/'.self::UUID_INEXISTANT.'/paiement/simulation');
+        $client->request('GET', '/fr/commande/'.self::UUID_INEXISTANT.'/paiement/simulation');
         self::assertResponseStatusCodeSame(404);
 
-        $client->request('GET', '/commande/12/paiement');
+        $client->request('GET', '/fr/commande/12/paiement');
         self::assertResponseStatusCodeSame(404);
     }
 
@@ -331,11 +331,11 @@ final class PaymentControllerTest extends WebTestCase
         $jetonAutre = $this->lireFormulaireDePaiement($client, $autre);
 
         $client->request('POST', $this->url($commande, '/simulation'), ['outcome' => 'succeeded']);
-        self::assertResponseRedirects('/connexion', 302, 'Sans jeton, le POST doit être refusé (comme au checkout).');
+        self::assertResponseRedirects('/fr/connexion', 302, 'Sans jeton, le POST doit être refusé (comme au checkout).');
         self::assertEmailCount(0);
 
         $client->request('POST', $this->url($commande, '/simulation'), $jetonAutre + ['outcome' => 'succeeded']);
-        self::assertResponseRedirects('/connexion', 302, 'Le jeton d\'une autre commande doit être refusé.');
+        self::assertResponseRedirects('/fr/connexion', 302, 'Le jeton d\'une autre commande doit être refusé.');
         self::assertEmailCount(0);
 
         self::assertSame('pending_payment', $this->statut($commande));

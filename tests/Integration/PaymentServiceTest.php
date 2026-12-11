@@ -13,6 +13,7 @@ use App\Mailer\OrderConfirmationMailer;
 use App\Payment\PaymentOutcome;
 use App\Payment\PaymentResult;
 use App\Service\PaymentService;
+use App\Tests\Support\TraductionFrancaiseTrait;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Driver\Exception as DriverException;
 use Doctrine\DBAL\Exception\LockWaitTimeoutException;
@@ -32,6 +33,7 @@ final class PaymentServiceTest extends KernelTestCase
     use Factories;
     use MailerAssertionsTrait;
     use ResetDatabase;
+    use TraductionFrancaiseTrait;
 
     private PaymentService $service;
     private WorkflowInterface $workflow;
@@ -162,7 +164,7 @@ final class PaymentServiceTest extends KernelTestCase
             $this->service->complete($commande, PaymentResult::Succeeded);
             self::fail('Un PaymentException était attendu.');
         } catch (PaymentException $e) {
-            self::assertStringContainsString('Stock insuffisant pour « Oud de test » : 2 demandé(s), 1 disponible(s)', $e->getMessage());
+            self::assertStringContainsString('Stock insuffisant pour « Oud de test » : 2 demandé(s), 1 disponible(s)', self::enFrancais($e->getTranslatable()));
         }
 
         self::assertEmailCount(0);
@@ -184,7 +186,7 @@ final class PaymentServiceTest extends KernelTestCase
             $this->service->complete($commande, PaymentResult::Succeeded);
             self::fail('Un PaymentException était attendu.');
         } catch (PaymentException $e) {
-            self::assertStringContainsString('n\'est plus disponible', $e->getMessage());
+            self::assertStringContainsString('n\'est plus disponible', self::enFrancais($e->getTranslatable()));
         }
 
         self::assertEmailCount(0);
@@ -283,7 +285,7 @@ final class PaymentServiceTest extends KernelTestCase
             $this->service->complete($commande, PaymentResult::Succeeded);
             self::fail('Une PaymentException était attendue.');
         } catch (PaymentException $e) {
-            self::assertSame('Le paiement n\'a pas pu être finalisé, veuillez réessayer.', $e->getMessage());
+            self::assertSame('Le paiement n\'a pas pu être finalisé, veuillez réessayer.', self::enFrancais($e->getTranslatable()));
         }
 
         self::assertSame('pending_payment', $this->statut($commande));

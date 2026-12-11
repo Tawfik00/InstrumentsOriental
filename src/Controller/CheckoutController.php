@@ -18,6 +18,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Translation\TranslatableMessage;
 
 #[IsGranted('ROLE_USER')]
 final class CheckoutController extends AbstractController
@@ -28,7 +29,7 @@ final class CheckoutController extends AbstractController
         $summary = $cartService->getSummary();
 
         if ($summary->isEmpty()) {
-            $this->addFlash('error', 'Votre panier est vide.');
+            $this->addFlash('error', new TranslatableMessage('cart.flash.empty'));
 
             return $this->redirectToRoute('app_cart');
         }
@@ -48,7 +49,7 @@ final class CheckoutController extends AbstractController
         UserActionRateLimiter $rateLimiter,
     ): RedirectResponse {
         if (!$rateLimiter->consumeCheckout($user)) {
-            $this->addFlash('error', UserActionRateLimiter::MESSAGE);
+            $this->addFlash('error', new TranslatableMessage(UserActionRateLimiter::MESSAGE));
 
             return $this->redirectToRoute('app_cart');
         }
@@ -56,12 +57,12 @@ final class CheckoutController extends AbstractController
         try {
             $order = $checkoutService->checkout($user, $request->fingerprint);
         } catch (CheckoutException $e) {
-            $this->addFlash('error', $e->getMessage());
+            $this->addFlash('error', $e->getTranslatable());
 
             return $this->redirectToRoute('app_cart');
         }
 
-        $this->addFlash('success', \sprintf('Commande n° %s enregistrée. Il ne reste plus qu\'à la payer.', $order->getReference()));
+        $this->addFlash('success', new TranslatableMessage('checkout.flash.registered', ['reference' => $order->getReference()]));
 
         // Point unique de redirection : le paiement, quelle que soit la passerelle (ADR 0006).
         return $this->redirectToRoute('app_payment_start', ['id' => $order->getId()->toRfc4122()]);

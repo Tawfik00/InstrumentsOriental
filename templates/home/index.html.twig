@@ -1,21 +1,21 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Instruments Oriental : instruments de musique orientaux d'exception{% endblock %}
+{% block title %}{{ 'home.meta.title'|trans({brand: 'brand.name'|trans}) }}{% endblock %}
 
 {% block body %}
     <section class="hero">
-        <h1>Instruments de musique orientaux d'exception</h1>
-        <p>Oud, qanûn, ney, derbouka, daf, riq, duduk : des instruments choisis pour les passionnés.</p>
-        <a class="button" href="{{ path('app_catalogue') }}">Découvrir le catalogue</a>
+        <h1>{{ 'home.hero.title'|trans }}</h1>
+        <p>{{ 'home.hero.lead'|trans }}</p>
+        <a class="button" href="{{ path('app_catalogue') }}">{{ 'home.hero.cta'|trans }}</a>
     </section>
 
     <section>
-        <h2 class="section-title">Dernières nouveautés</h2>
+        <h2 class="section-title">{{ 'home.latest.title'|trans }}</h2>
         <div class="grid">
             {% for product in products %}
                 {{ include('catalogue/_card.html.twig') }}
             {% else %}
-                <p>Aucun instrument disponible pour le moment.</p>
+                <p>{{ 'home.latest.empty'|trans }}</p>
             {% endfor %}
         </div>
     </section>

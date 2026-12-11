@@ -11,6 +11,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 /**
  * Données du formulaire d'inscription.
  *
+ * Les messages de contraintes sont des clés du domaine `validators` (ADR 0007).
+ *
  * Classe mutable (et non `readonly`) : le composant Form hydrate ses propriétés
  * via le PropertyAccessor. Elle sert de tampon : l'entité User n'est créée qu'après validation,
  * ce qui garde le mot de passe en clair hors de l'entité.
@@ -18,32 +20,32 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[UniqueEntity(
     fields: ['email'],
     entityClass: User::class,
-    message: 'Impossible de créer un compte avec cette adresse e-mail.',
+    message: 'register.error.email_unavailable',
     errorPath: 'email',
 )]
 final class RegistrationData
 {
     /** Lettres Unicode, marques combinantes, espaces, tiret, apostrophes droite et typographique, point. */
     private const NAME_PATTERN = '/^[\p{L}\p{M} .\'’-]+$/uD';
-    private const NAME_MESSAGE = 'Ce champ ne peut contenir que des lettres, espaces, tirets, apostrophes et points.';
+    private const NAME_MESSAGE = 'register.name.pattern';
 
-    #[Assert\NotBlank(message: 'Veuillez saisir votre prénom.')]
-    #[Assert\Length(max: 100, maxMessage: 'Le prénom ne peut pas dépasser {{ limit }} caractères.')]
+    #[Assert\NotBlank(message: 'register.first_name.blank')]
+    #[Assert\Length(max: 100, maxMessage: 'register.first_name.too_long')]
     #[Assert\Regex(pattern: self::NAME_PATTERN, message: self::NAME_MESSAGE)]
     public ?string $firstName = null;
 
-    #[Assert\NotBlank(message: 'Veuillez saisir votre nom.')]
-    #[Assert\Length(max: 100, maxMessage: 'Le nom ne peut pas dépasser {{ limit }} caractères.')]
+    #[Assert\NotBlank(message: 'register.last_name.blank')]
+    #[Assert\Length(max: 100, maxMessage: 'register.last_name.too_long')]
     #[Assert\Regex(pattern: self::NAME_PATTERN, message: self::NAME_MESSAGE)]
     public ?string $lastName = null;
 
-    #[Assert\NotBlank(message: 'Veuillez saisir votre adresse e-mail.')]
-    #[Assert\Email(message: 'Cette adresse e-mail n\'est pas valide.')]
-    #[Assert\Length(max: 180, maxMessage: 'L\'adresse e-mail ne peut pas dépasser {{ limit }} caractères.')]
+    #[Assert\NotBlank(message: 'register.email.blank')]
+    #[Assert\Email(message: 'register.email.invalid')]
+    #[Assert\Length(max: 180, maxMessage: 'register.email.too_long')]
     public ?string $email = null;
 
-    #[Assert\NotBlank(message: 'Veuillez saisir un mot de passe.')]
-    #[Assert\Length(min: 12, max: 4096, minMessage: 'Le mot de passe doit contenir au moins {{ limit }} caractères.')]
-    #[Assert\PasswordStrength(minScore: Assert\PasswordStrength::STRENGTH_WEAK, message: 'Ce mot de passe est trop prévisible : mélangez majuscules, minuscules, chiffres et symboles, ou allongez-le.')]
+    #[Assert\NotBlank(message: 'register.password.blank')]
+    #[Assert\Length(min: 12, max: 4096, minMessage: 'register.password.too_short')]
+    #[Assert\PasswordStrength(minScore: Assert\PasswordStrength::STRENGTH_WEAK, message: 'register.password.weak')]
     public ?string $plainPassword = null;
 }

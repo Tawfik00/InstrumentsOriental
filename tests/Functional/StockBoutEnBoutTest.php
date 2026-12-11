@@ -53,7 +53,7 @@ final class StockBoutEnBoutTest extends WebTestCase
     private function commander(KernelBrowser $client, User $utilisateur, Product $produit, int $quantite): void
     {
         $this->connecterAvecPanier($client, $utilisateur, [$produit->getId()->toRfc4122() => $quantite]);
-        $client->request('POST', '/commande', $this->lireFormulaireDeConfirmation($client));
+        $client->request('POST', '/fr/commande', $this->lireFormulaireDeConfirmation($client));
         self::assertResponseStatusCodeSame(302, 'Le checkout doit rediriger vers le paiement.');
     }
 
@@ -61,10 +61,10 @@ final class StockBoutEnBoutTest extends WebTestCase
     {
         $client->loginUser($utilisateur);
         $id = $this->identifiantDeLaCommandeDe($utilisateur);
-        $crawler = $client->request('GET', '/commande/'.$id.'/paiement/simulation');
+        $crawler = $client->request('GET', '/fr/commande/'.$id.'/paiement/simulation');
         self::assertResponseIsSuccessful();
         $jeton = (string) $crawler->filter('input[name="_token"]')->attr('value');
-        $client->request('POST', '/commande/'.$id.'/paiement/simulation', ['_token' => $jeton, 'outcome' => $resultat]);
+        $client->request('POST', '/fr/commande/'.$id.'/paiement/simulation', ['_token' => $jeton, 'outcome' => $resultat]);
     }
 
     public function testLeCheckoutSeulNeDecrementePasLeStockEtLePaiementReussiLeFait(): void
@@ -135,9 +135,9 @@ final class StockBoutEnBoutTest extends WebTestCase
         $this->payer($client, $premier, 'succeeded');
 
         $this->connecterAvecPanier($client, $retardataire, [$dernier->getId()->toRfc4122() => 1]);
-        $client->request('GET', '/commande/recapitulatif');
+        $client->request('GET', '/fr/commande/recapitulatif');
 
-        self::assertResponseRedirects('/panier', null, 'Un produit épuisé est purgé du panier avant le récapitulatif.');
+        self::assertResponseRedirects('/fr/panier', null, 'Un produit épuisé est purgé du panier avant le récapitulatif.');
         self::assertSame(0, (int) $this->connexion()->fetchOne('SELECT COUNT(*) FROM orders WHERE user_id = ?', [$retardataire->getId()->toBinary()]));
     }
 }

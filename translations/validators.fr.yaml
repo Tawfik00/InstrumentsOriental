@@ -1,0 +1,40 @@
+# Messages de validation (format classique : les contraintes passent des paramètres {{ limit }}).
+register:
+    first_name:
+        blank: "Veuillez saisir votre prénom."
+        too_long: "Le prénom ne peut pas dépasser {{ limit }} caractères."
+    last_name:
+        blank: "Veuillez saisir votre nom."
+        too_long: "Le nom ne peut pas dépasser {{ limit }} caractères."
+    name:
+        pattern: "Ce champ ne peut contenir que des lettres, espaces, tirets, apostrophes et points."
+    email:
+        blank: "Veuillez saisir votre adresse e-mail."
+        invalid: "Cette adresse e-mail n'est pas valide."
+        too_long: "L'adresse e-mail ne peut pas dépasser {{ limit }} caractères."
+    password:
+        blank: "Veuillez saisir un mot de passe."
+        too_short: "Le mot de passe doit contenir au moins {{ limit }} caractères."
+        weak: "Ce mot de passe est trop prévisible : mélangez majuscules, minuscules, chiffres et symboles, ou allongez-le."
+    error:
+        email_unavailable: "Impossible de créer un compte avec cette adresse e-mail."
+    form:
+        password:
+            mismatch: "Les deux mots de passe ne sont pas identiques."
+
+user:
+    email:
+        taken: "Cette adresse e-mail est déjà utilisée."
+
+category:
+    name:
+        taken: "Ce nom de catégorie existe déjà."
+    slug:
+        taken: "Ce slug existe déjà."
+        format: "Le slug ne doit contenir que des minuscules, chiffres et tirets."
+
+product:
+    image:
+        too_wide: "L'image est trop large ({{ width }} px) : {{ max_width }} px au maximum."
+        too_tall: "L'image est trop haute ({{ height }} px) : {{ max_height }} px au maximum."
+        corrupted: "Le fichier image est corrompu ou illisible."

@@ -155,7 +155,7 @@ Ces choix bloquaient la suite du projet (modèle de données, fixtures, textes) 
 
 ## Plus tard
 
-- [ ] Traduction (Symfony Translation) en anglais et en arabe (décision de l'étape 0) ; l'arabe impose la prise en charge de l'écriture de droite à gauche (attribut `dir="rtl"`, styles adaptés).
+- [x] Traduction (Symfony Translation) en anglais et en arabe (décision de l'étape 0) ; l'arabe impose la prise en charge de l'écriture de droite à gauche (attribut `dir="rtl"`, styles adaptés).
 - [ ] Passerelle Stripe en mode test (composant `Webhook`), derrière `PaymentGatewayInterface`.
 - [ ] Expédition simulée (transition `shipped`) et remboursements (`refunded`).
 - [ ] Production.

@@ -1,23 +1,23 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Commande n° {{ order.reference }} · Instruments Oriental{% endblock %}
+{% block title %}{{ 'order.meta.title'|trans({reference: order.reference, brand: 'brand.name'|trans}) }}{% endblock %}
 
 {% block body %}
-    <h1>Commande n° {{ order.reference }}</h1>
-    <p>Passée le {{ order.createdAt|date('d/m/Y H:i') }} · Statut : <strong>{{ order.status.label }}</strong></p>
+    <h1>{{ 'order.heading'|trans }} <bdi dir="ltr">{{ order.reference }}</bdi></h1>
+    <p>{{ 'order.placed_on'|trans({date: order.createdAt|format_datetime('medium', 'short', locale: icu_locale(app.locale))}) }} · {{ 'order.status.heading'|trans }} <strong>{{ order.status|trans }}</strong></p>
 
     {% if order.status.value == 'pending_payment' %}
-        <p class="alert" role="status">En attente de paiement.</p>
-        <p><a class="button" href="{{ path('app_payment_start', {id: order.id.toRfc4122}) }}">Payer</a></p>
+        <p class="alert" role="status">{{ 'order.pending'|trans }}</p>
+        <p><a class="button" href="{{ path('app_payment_start', {id: order.id.toRfc4122}) }}">{{ 'order.pay'|trans }}</a></p>
     {% endif %}
 
     <table class="cart-table">
         <thead>
             <tr>
-                <th scope="col">Article</th>
-                <th scope="col">Prix unitaire</th>
-                <th scope="col">Quantité</th>
-                <th scope="col">Sous-total</th>
+                <th scope="col">{{ 'cart.table.item'|trans }}</th>
+                <th scope="col">{{ 'cart.table.unit_price'|trans }}</th>
+                <th scope="col">{{ 'cart.table.quantity'|trans }}</th>
+                <th scope="col">{{ 'cart.table.subtotal'|trans }}</th>
             </tr>
         </thead>
         <tbody>
@@ -29,7 +29,7 @@
                         {% else %}
                             <img src="{{ asset('images/placeholder.svg') }}" alt="" width="80" height="60" loading="lazy">
                         {% endif %}
-                        {{ item.productName }}
+                        <bdi>{{ item.productName }}</bdi>
                     </td>
                     <td>{{ item.unitPriceInCents|price }}</td>
                     <td>{{ item.quantity }}</td>
@@ -39,6 +39,6 @@
         </tbody>
     </table>
 
-    <p class="cart-total">Total : <strong>{{ order.totalInCents|price }}</strong></p>
-    <p><a href="{{ path('app_account') }}">Retour à mon compte</a></p>
+    <p class="cart-total">{{ 'cart.total'|trans }} <strong>{{ order.totalInCents|price }}</strong></p>
+    <p><a href="{{ path('app_account') }}">{{ 'order.back'|trans }}</a></p>
 {% endblock %}

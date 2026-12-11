@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace App\Model\Cart;
 
+use Symfony\Component\Translation\TranslatableMessage;
+
 /**
  * Vue calculée du panier (lecture seule).
  */
 final readonly class CartSummary
 {
     /**
-     * @param list<CartLine> $lines
-     * @param list<string>   $notices messages sur les lignes purgées ou ajustées
+     * @param list<CartLine>            $lines
+     * @param list<TranslatableMessage> $notices messages sur les lignes purgées ou ajustées (traduits au rendu)
      */
     public function __construct(
         public array $lines,
@@ -27,7 +29,8 @@ final readonly class CartSummary
     }
 
     /**
-     * Empreinte SHA-256 du contenu (produit, quantité, prix unitaire), indépendante de l'ordre des lignes.
+     * Empreinte SHA-256 du contenu (produit, quantité, prix unitaire), indépendante de l'ordre des lignes
+     * et des notices (donc de la langue).
      */
     public function getFingerprint(): string
     {

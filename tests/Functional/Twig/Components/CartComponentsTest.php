@@ -187,7 +187,7 @@ final class CartComponentsTest extends KernelTestCase
         $this->boutonAjout($oud)->set('quantity', 2)->call('add');
         $this->boutonAjout($ney)->call('add');
 
-        $this->client->request('GET', '/panier');
+        $this->client->request('GET', '/fr/panier');
         $html = (string) $this->client->getResponse()->getContent();
 
         self::assertMatchesRegularExpression('/251,98/u', $html, '2 x 12599 = 25198 centimes.');

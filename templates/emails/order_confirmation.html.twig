@@ -1,33 +1,37 @@
+{# Le contexte fournit `locale` : l'e-mail est rédigé dans la langue de l'acheteur (ADR 0007). #}
+{% set dir = locale_direction(locale) %}
+{% set start = 'rtl' == dir ? 'right' : 'left' %}
+{% set end = 'rtl' == dir ? 'left' : 'right' %}
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ locale }}" dir="{{ dir }}">
 <body style="font-family: Arial, Helvetica, sans-serif; color: #2b2118; max-width: 640px; margin: 0 auto; padding: 16px;">
-    <h1 style="font-size: 22px;">Commande n° {{ reference }}</h1>
-    <p>Bonjour {{ customerName }},</p>
-    <p>Votre paiement a été accepté. Merci pour votre commande !</p>
+    <h1 style="font-size: 22px;">{{ 'confirmation.title'|trans({reference: reference}, 'emails') }}</h1>
+    <p>{{ 'confirmation.greeting'|trans({name: customerName}, 'emails') }}</p>
+    <p>{{ 'confirmation.accepted'|trans({}, 'emails') }}</p>
 
     <table style="border-collapse: collapse; width: 100%;">
         <thead>
             <tr>
-                <th style="text-align: left; border-bottom: 1px solid #ccc; padding: 6px;">Article</th>
-                <th style="text-align: right; border-bottom: 1px solid #ccc; padding: 6px;">Prix unitaire</th>
-                <th style="text-align: right; border-bottom: 1px solid #ccc; padding: 6px;">Quantité</th>
-                <th style="text-align: right; border-bottom: 1px solid #ccc; padding: 6px;">Sous-total</th>
+                <th style="text-align: {{ start }}; border-bottom: 1px solid #ccc; padding: 6px;">{{ 'confirmation.table.item'|trans({}, 'emails') }}</th>
+                <th style="text-align: {{ end }}; border-bottom: 1px solid #ccc; padding: 6px;">{{ 'confirmation.table.unit_price'|trans({}, 'emails') }}</th>
+                <th style="text-align: {{ end }}; border-bottom: 1px solid #ccc; padding: 6px;">{{ 'confirmation.table.quantity'|trans({}, 'emails') }}</th>
+                <th style="text-align: {{ end }}; border-bottom: 1px solid #ccc; padding: 6px;">{{ 'confirmation.table.subtotal'|trans({}, 'emails') }}</th>
             </tr>
         </thead>
         <tbody>
             {% for line in lines %}
                 <tr>
-                    <td style="padding: 6px;">{{ line.name }}</td>
-                    <td style="padding: 6px; text-align: right;">{{ line.unitPriceInCents|price }}</td>
-                    <td style="padding: 6px; text-align: right;">{{ line.quantity }}</td>
-                    <td style="padding: 6px; text-align: right;">{{ line.lineTotalInCents|price }}</td>
+                    <td style="padding: 6px;"><bdi>{{ line.name }}</bdi></td>
+                    <td style="padding: 6px; text-align: {{ end }};">{{ line.unitPriceInCents|price }}</td>
+                    <td style="padding: 6px; text-align: {{ end }};">{{ line.quantity }}</td>
+                    <td style="padding: 6px; text-align: {{ end }};">{{ line.lineTotalInCents|price }}</td>
                 </tr>
             {% endfor %}
         </tbody>
     </table>
 
-    <p style="font-size: 18px;">Total : <strong>{{ totalInCents|price }}</strong></p>
-    <p><a href="{{ orderUrl }}">Suivre ma commande</a></p>
-    <p style="font-size: 12px; color: #777;">Boutique de démonstration — aucun paiement réel n'a été effectué.</p>
+    <p style="font-size: 18px;">{{ 'confirmation.total'|trans({}, 'emails') }} <strong>{{ totalInCents|price }}</strong></p>
+    <p><a href="{{ orderUrl }}">{{ 'confirmation.track'|trans({}, 'emails') }}</a></p>
+    <p style="font-size: 12px; color: #777;">{{ 'confirmation.demo'|trans({}, 'emails') }}</p>
 </body>
 </html>

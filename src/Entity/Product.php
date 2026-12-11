@@ -60,9 +60,9 @@ class Product
         maxWidth: 4000,
         maxHeight: 4000,
         detectCorrupted: true,
-        maxWidthMessage: 'L\'image est trop large ({{ width }} px) : {{ max_width }} px au maximum.',
-        maxHeightMessage: 'L\'image est trop haute ({{ height }} px) : {{ max_height }} px au maximum.',
-        corruptedMessage: 'Le fichier image est corrompu ou illisible.',
+        maxWidthMessage: 'product.image.too_wide',
+        maxHeightMessage: 'product.image.too_tall',
+        corruptedMessage: 'product.image.corrupted',
     )]
     private ?File $imageFile = null;
 

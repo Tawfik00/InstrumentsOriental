@@ -11,6 +11,7 @@ use App\Model\Cart\CartSummary;
 use App\Repository\ProductRepository;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -38,7 +39,7 @@ class CartService
     public function add(string $productId, int $quantity = 1): int
     {
         if ($quantity < 1) {
-            throw new CartException('La quantité doit être au moins égale à 1.');
+            throw CartException::invalidQuantity();
         }
 
         // Plafonné avant l'addition : aucun dépassement d'entier possible.
@@ -126,19 +127,19 @@ class CartService
             $product = $products[$id] ?? null;
 
             if (null === $product) {
-                $notices[] = 'Un article n\'est plus disponible et a été retiré du panier.';
+                $notices[] = new TranslatableMessage('cart.notice.item_removed');
                 continue;
             }
 
             if ($product->getStock() < 1) {
-                $notices[] = \sprintf('« %s » n\'est plus disponible et a été retiré du panier.', $product->getName());
+                $notices[] = new TranslatableMessage('cart.notice.product_removed', ['name' => $product->getName()]);
                 continue;
             }
 
             $max = min($product->getStock(), self::MAX_QUANTITY_PER_LINE);
             if ($quantity > $max) {
                 $quantity = $max;
-                $notices[] = \sprintf('Quantité de « %s » ramenée à %d (stock disponible).', $product->getName(), $max);
+                $notices[] = new TranslatableMessage('cart.notice.quantity_capped', ['name' => $product->getName(), 'max' => $max]);
             }
 
             $line = new CartLine($product, $quantity);
@@ -209,11 +210,11 @@ class CartService
                 $this->write($cart);
             }
 
-            throw new CartException($product instanceof Product ? \sprintf('« %s » est en rupture de stock.', $product->getName()) : 'Ce produit n\'est plus disponible.');
+            throw $product instanceof Product ? CartException::outOfStock($product->getName()) : CartException::unavailable();
         }
 
         if (!$known && \count($cart) >= self::MAX_LINES) {
-            throw new CartException(\sprintf('Le panier est limité à %d articles différents.', self::MAX_LINES));
+            throw CartException::tooManyLines(self::MAX_LINES);
         }
 
         $quantity = min($quantity, $product->getStock(), self::MAX_QUANTITY_PER_LINE);
@@ -229,7 +230,7 @@ class CartService
     private function normalizeId(string $productId): string
     {
         if (!Uuid::isValid($productId)) {
-            throw new CartException('Produit introuvable.');
+            throw CartException::notFound();
         }
 
         return Uuid::fromString($productId)->toRfc4122();

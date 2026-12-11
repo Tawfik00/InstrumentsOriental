@@ -7,6 +7,8 @@ namespace App\Twig\Components;
 use App\Exception\CartException;
 use App\Model\Cart\CartSummary;
 use App\Service\CartService;
+use Symfony\Component\Translation\TranslatableMessage;
+use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveArg;
@@ -22,7 +24,7 @@ final class CartLiveComponent
     use ComponentToolsTrait;
     use DefaultActionTrait;
 
-    public ?string $message = null;
+    public ?TranslatableInterface $message = null;
 
     public bool $error = false;
 
@@ -60,7 +62,7 @@ final class CartLiveComponent
         $valid = \is_int($quantity) || \is_string($quantity) ? filter_var($quantity, \FILTER_VALIDATE_INT) : false;
 
         if (false === $valid) {
-            $this->message = 'Quantité invalide.';
+            $this->message = new TranslatableMessage('cart.live.invalid_quantity');
             $this->error = true;
             $this->emit('cart:updated');
 
@@ -82,7 +84,7 @@ final class CartLiveComponent
             $operation();
             $this->error = false;
         } catch (CartException $e) {
-            $this->message = $e->getMessage();
+            $this->message = $e->getTranslatable();
             $this->error = true;
         }
 

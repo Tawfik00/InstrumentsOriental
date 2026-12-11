@@ -1,36 +1,36 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Mon compte : Instruments Oriental{% endblock %}
+{% block title %}{{ 'account.meta.title'|trans({brand: 'brand.name'|trans}) }}{% endblock %}
 
 {% block body %}
-    <h1>Mon compte</h1>
+    <h1>{{ 'nav.my_account'|trans }}</h1>
 
     <dl class="account-details">
-        <dt>Nom</dt>
-        <dd>{{ app.user.firstName }} {{ app.user.lastName }}</dd>
-        <dt>Adresse e-mail</dt>
-        <dd>{{ app.user.email }}</dd>
+        <dt>{{ 'account.name'|trans }}</dt>
+        <dd><bdi>{{ app.user.firstName }} {{ app.user.lastName }}</bdi></dd>
+        <dt>{{ 'account.email'|trans }}</dt>
+        <dd dir="ltr">{{ app.user.email }}</dd>
     </dl>
 
-    <h2>Mes commandes</h2>
+    <h2>{{ 'account.orders.title'|trans }}</h2>
     {% if orders is empty %}
-        <p class="muted">Vous n'avez pas encore passé de commande.</p>
+        <p class="muted">{{ 'account.orders.empty'|trans }}</p>
     {% else %}
         <table class="cart-table">
             <thead>
                 <tr>
-                    <th scope="col">Date</th>
-                    <th scope="col">Commande</th>
-                    <th scope="col">Statut</th>
-                    <th scope="col">Total</th>
+                    <th scope="col">{{ 'account.orders.date'|trans }}</th>
+                    <th scope="col">{{ 'account.orders.order'|trans }}</th>
+                    <th scope="col">{{ 'account.orders.status'|trans }}</th>
+                    <th scope="col">{{ 'account.orders.total'|trans }}</th>
                 </tr>
             </thead>
             <tbody>
                 {% for order in orders %}
                     <tr>
-                        <td>{{ order.createdAt|date('d/m/Y H:i') }}</td>
-                        <td><a href="{{ path('app_order_show', {id: order.id.toRfc4122}) }}">n° {{ order.reference }}</a></td>
-                        <td>{{ order.status.label }}</td>
+                        <td>{{ order.createdAt|format_datetime('medium', 'short', locale: icu_locale(app.locale)) }}</td>
+                        <td><a href="{{ path('app_order_show', {id: order.id.toRfc4122}) }}">{{ 'account.orders.number'|trans }} <bdi dir="ltr">{{ order.reference }}</bdi></a></td>
+                        <td>{{ order.status|trans }}</td>
                         <td>{{ order.totalInCents|price }}</td>
                     </tr>
                 {% endfor %}

@@ -1,5 +1,6 @@
 /* Instruments Oriental : feuille de style sobre.
-   Propriétés logiques (margin-inline, padding-block, inset-inline...) pour un futur passage en RTL. */
+   Propriétés logiques (margin-inline, padding-block, inset-inline...) : une seule feuille sert les langues
+   de gauche à droite (fr, en) et de droite à gauche (ar, dir="rtl" sur <html>). */
 :root {
     --bg: #faf7f2;
     --surface: #ffffff;
@@ -50,6 +51,12 @@ h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin-block: 0 1rem; }
 .main-nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
 .main-nav a { text-decoration: none; color: var(--text); padding-block: .25rem; border-block-end: 2px solid transparent; }
 .main-nav a:hover { border-block-end-color: var(--accent); }
+
+/* Sélecteur de langue */
+.lang-switcher { display: flex; flex-wrap: wrap; gap: .25rem .75rem; font-size: .9rem; }
+.lang-switcher a { text-decoration: none; color: var(--muted); padding-block: .25rem; border-block-end: 2px solid transparent; }
+.lang-switcher a:hover { border-block-end-color: var(--accent); }
+.lang-switcher a[aria-current] { color: var(--text); font-weight: 600; border-block-end-color: var(--accent); }
 
 /* Pied de page */
 .site-footer { background: var(--text); color: #e8dfd3; padding-block: 1.5rem; font-size: .9rem; }
@@ -158,3 +165,13 @@ button.button { border: 0; font: inherit; cursor: pointer; }
 /* Passerelle de paiement factice */
 .fake-gateway__banner { font-weight: 700; text-align: center; }
 .fake-gateway__actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1.5rem; }
+
+/* Arabe : polices du système (aucune police web), les lettres liées ne doivent être ni espacées
+   ni mises en capitales (letter-spacing et text-transform casseraient la liaison), interligne plus généreux. */
+:lang(ar) {
+    --font-text: "Segoe UI", Tahoma, "Geeza Pro", "Noto Naskh Arabic", "Noto Sans Arabic", sans-serif;
+    --font-title: "Segoe UI", Tahoma, "Geeza Pro", "Noto Naskh Arabic", "Noto Sans Arabic", sans-serif;
+}
+:lang(ar) body { line-height: 1.9; }
+:lang(ar) h1, :lang(ar) h2 { line-height: 1.5; }
+:lang(ar) .card__category { letter-spacing: normal; text-transform: none; }

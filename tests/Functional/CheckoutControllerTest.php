@@ -29,18 +29,18 @@ final class CheckoutControllerTest extends WebTestCase
     {
         $client = static::createClient();
 
-        $client->request('GET', '/commande/recapitulatif');
+        $client->request('GET', '/fr/commande/recapitulatif');
 
-        self::assertResponseRedirects('/connexion', 302, 'Un anonyme doit être renvoyé vers la connexion.');
+        self::assertResponseRedirects('/fr/connexion', 302, 'Un anonyme doit être renvoyé vers la connexion.');
     }
 
     public function testUnAnonymeNePeutPasConfirmerUneCommande(): void
     {
         $client = static::createClient();
 
-        $client->request('POST', '/commande', ['_token' => 'x', 'fingerprint' => str_repeat('a', 64)]);
+        $client->request('POST', '/fr/commande', ['_token' => 'x', 'fingerprint' => str_repeat('a', 64)]);
 
-        self::assertResponseRedirects('/connexion');
+        self::assertResponseRedirects('/fr/connexion');
         self::assertSame(0, $this->nombreDeCommandes());
     }
 
@@ -50,12 +50,12 @@ final class CheckoutControllerTest extends WebTestCase
         $produit = ProductFactory::createOne(['stock' => 5]);
         $this->connecterAvecPanier($client, UserFactory::createOne(), [$produit->getId()->toRfc4122() => 1]);
 
-        $crawler = $client->request('GET', '/panier');
+        $crawler = $client->request('GET', '/fr/panier');
 
         self::assertResponseIsSuccessful();
         $lien = $crawler->selectLink('Commander');
         self::assertCount(1, $lien, 'Le lien « Commander » doit être présent.');
-        self::assertSame('/commande/recapitulatif', $lien->attr('href'));
+        self::assertSame('/fr/commande/recapitulatif', $lien->attr('href'));
     }
 
     public function testLAnonymeVoitUnLienPourSeConnecterAvantDeCommander(): void
@@ -64,16 +64,16 @@ final class CheckoutControllerTest extends WebTestCase
         $produit = ProductFactory::createOne(['stock' => 5]);
         $this->remplirLePanier($client, [$produit->getId()->toRfc4122() => 1]);
 
-        $crawler = $client->request('GET', '/panier');
+        $crawler = $client->request('GET', '/fr/panier');
 
         self::assertResponseIsSuccessful();
         $lien = $crawler->selectLink('Se connecter pour commander');
         self::assertCount(1, $lien);
-        self::assertSame('/commande/recapitulatif', $lien->attr('href'));
+        self::assertSame('/fr/commande/recapitulatif', $lien->attr('href'));
 
         // Le lien mène à la connexion tant que l'on n'est pas authentifié.
         $client->click($lien->link());
-        self::assertResponseRedirects('/connexion');
+        self::assertResponseRedirects('/fr/connexion');
     }
 
     public function testLeRecapitulatifAfficheLesLignesEtLeTotalEnCentimes(): void
@@ -86,7 +86,7 @@ final class CheckoutControllerTest extends WebTestCase
             $riq->getId()->toRfc4122() => 2,
         ]);
 
-        $client->request('GET', '/commande/recapitulatif');
+        $client->request('GET', '/fr/commande/recapitulatif');
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Récapitulatif de votre commande');
@@ -103,9 +103,9 @@ final class CheckoutControllerTest extends WebTestCase
         $client = static::createClient();
         $client->loginUser(UserFactory::createOne());
 
-        $client->request('GET', '/commande/recapitulatif');
+        $client->request('GET', '/fr/commande/recapitulatif');
 
-        self::assertResponseRedirects('/panier');
+        self::assertResponseRedirects('/fr/panier');
         $client->followRedirect();
         self::assertSelectorTextContains('body', 'Votre panier est vide.');
     }
@@ -121,11 +121,11 @@ final class CheckoutControllerTest extends WebTestCase
         ]);
 
         $formulaire = $this->lireFormulaireDeConfirmation($client);
-        $client->request('POST', '/commande', $formulaire);
+        $client->request('POST', '/fr/commande', $formulaire);
 
         self::assertResponseStatusCodeSame(302);
         self::assertMatchesRegularExpression(
-            '#^/commande/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/paiement$#',
+            '#^/fr/commande/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/paiement$#',
             (string) $client->getResponse()->headers->get('Location'),
         );
 
@@ -145,10 +145,10 @@ final class CheckoutControllerTest extends WebTestCase
         $oud = ProductFactory::createOne(['priceInCents' => 129000, 'stock' => 4]);
         $this->connecterAvecPanier($client, UserFactory::createOne(), [$oud->getId()->toRfc4122() => 2]);
 
-        $client->request('POST', '/commande', $this->lireFormulaireDeConfirmation($client));
+        $client->request('POST', '/fr/commande', $this->lireFormulaireDeConfirmation($client));
 
-        $client->request('GET', '/commande/recapitulatif');
-        self::assertResponseRedirects('/panier', null, 'Le panier doit être vide après la commande.');
+        $client->request('GET', '/fr/commande/recapitulatif');
+        self::assertResponseRedirects('/fr/panier', null, 'Le panier doit être vide après la commande.');
 
         $stock = self::getContainer()->get(EntityManagerInterface::class)->getConnection()
             ->fetchOne('SELECT stock FROM products WHERE id = ?', [$oud->getId()->toBinary()]);
@@ -162,11 +162,11 @@ final class CheckoutControllerTest extends WebTestCase
         $this->connecterAvecPanier($client, UserFactory::createOne(), [$produit->getId()->toRfc4122() => 1]);
         $formulaire = $this->lireFormulaireDeConfirmation($client);
 
-        $client->request('POST', '/commande', ['fingerprint' => $formulaire['fingerprint']]);
+        $client->request('POST', '/fr/commande', ['fingerprint' => $formulaire['fingerprint']]);
 
         // En 7.4, IsCsrfTokenValid lève une AuthenticationException : redirection vers la connexion, pas 403.
         self::assertTrue($client->getResponse()->isRedirection(), 'Le POST sans jeton doit être refusé par une redirection.');
-        self::assertResponseRedirects('/connexion');
+        self::assertResponseRedirects('/fr/connexion');
         self::assertSame(0, $this->nombreDeCommandes());
     }
 
@@ -177,10 +177,10 @@ final class CheckoutControllerTest extends WebTestCase
         $this->connecterAvecPanier($client, UserFactory::createOne(), [$produit->getId()->toRfc4122() => 1]);
         $formulaire = $this->lireFormulaireDeConfirmation($client);
 
-        $client->request('POST', '/commande', ['_token' => 'jeton-invalide', 'fingerprint' => $formulaire['fingerprint']]);
+        $client->request('POST', '/fr/commande', ['_token' => 'jeton-invalide', 'fingerprint' => $formulaire['fingerprint']]);
 
         self::assertTrue($client->getResponse()->isRedirection(), 'Un jeton invalide doit être refusé par une redirection.');
-        self::assertResponseRedirects('/connexion');
+        self::assertResponseRedirects('/fr/connexion');
         self::assertSame(0, $this->nombreDeCommandes());
     }
 
@@ -191,7 +191,7 @@ final class CheckoutControllerTest extends WebTestCase
         $this->connecterAvecPanier($client, UserFactory::createOne(), [$produit->getId()->toRfc4122() => 1]);
         $formulaire = $this->lireFormulaireDeConfirmation($client);
 
-        $client->request('POST', '/commande', ['_token' => $formulaire['_token'], 'fingerprint' => 'pas-un-sha256']);
+        $client->request('POST', '/fr/commande', ['_token' => $formulaire['_token'], 'fingerprint' => 'pas-un-sha256']);
 
         self::assertResponseStatusCodeSame(422);
         self::assertSame(0, $this->nombreDeCommandes());
@@ -206,9 +206,9 @@ final class CheckoutControllerTest extends WebTestCase
 
         // Le panier change après l'affichage du récapitulatif.
         $this->remplirLePanier($client, [$oud->getId()->toRfc4122() => 2]);
-        $client->request('POST', '/commande', $formulaire);
+        $client->request('POST', '/fr/commande', $formulaire);
 
-        self::assertResponseRedirects('/panier');
+        self::assertResponseRedirects('/fr/panier');
         $client->followRedirect();
         self::assertSelectorTextContains('body', 'Votre panier a été modifié');
         self::assertSame(0, $this->nombreDeCommandes());
@@ -228,9 +228,9 @@ final class CheckoutControllerTest extends WebTestCase
             self::assertTrue($limiteur->consumeCheckout($utilisateur));
         }
 
-        $client->request('POST', '/commande', $formulaire);
+        $client->request('POST', '/fr/commande', $formulaire);
 
-        self::assertResponseRedirects('/panier');
+        self::assertResponseRedirects('/fr/panier');
         $client->followRedirect();
         self::assertSelectorTextContains('body', 'Trop de tentatives, réessayez plus tard.');
         self::assertSame(0, $this->nombreDeCommandes(), 'Aucune commande ne doit être créée.');

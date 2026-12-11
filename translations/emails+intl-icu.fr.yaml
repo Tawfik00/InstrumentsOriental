@@ -1,0 +1,15 @@
+# E-mail de confirmation de commande (ICU).
+confirmation:
+    subject: "Confirmation de votre commande n° {reference}"
+    title: "Commande n° {reference}"
+    greeting: "Bonjour {name},"
+    accepted: "Votre paiement a été accepté. Merci pour votre commande !"
+    table:
+        item: "Article"
+        unit_price: "Prix unitaire"
+        quantity: "Quantité"
+        subtotal: "Sous-total"
+    total: "Total :"
+    track: "Suivre ma commande"
+    track_text: "Suivre ma commande :"
+    demo: "Boutique de démonstration — aucun paiement réel n'a été effectué."

@@ -10,6 +10,7 @@ use App\Exception\CheckoutException;
 use App\Repository\ProductRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Workflow\Exception\NotEnabledTransitionException;
 use Symfony\Component\Workflow\WorkflowInterface;
@@ -85,7 +86,7 @@ class CheckoutService
                     break;
                 }
 
-                throw CheckoutException::transitionRefused($blocker?->getMessage() ?? 'transition refusée.');
+                throw CheckoutException::transitionRefused(null === $blocker ? null : new TranslatableMessage($blocker->getMessage(), $blocker->getParameters()));
             }
 
             $this->entityManager->persist($order);

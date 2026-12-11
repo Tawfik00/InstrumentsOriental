@@ -17,8 +17,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: CategoryRepository::class)]
 #[ORM\Table(name: 'categories')]
-#[UniqueEntity(fields: ['name'], message: 'Ce nom de catégorie existe déjà.')]
-#[UniqueEntity(fields: ['slug'], message: 'Ce slug existe déjà.')]
+#[UniqueEntity(fields: ['name'], message: 'category.name.taken')]
+#[UniqueEntity(fields: ['slug'], message: 'category.slug.taken')]
 class Category implements \Stringable
 {
     #[ORM\Id]
@@ -33,7 +33,7 @@ class Category implements \Stringable
     #[ORM\Column(type: Types::STRING, length: 100, unique: true)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 100)]
-    #[Assert\Regex(pattern: '/^[a-z0-9]+(?:-[a-z0-9]+)*$/', message: 'Le slug ne doit contenir que des minuscules, chiffres et tirets.')]
+    #[Assert\Regex(pattern: '/^[a-z0-9]+(?:-[a-z0-9]+)*$/', message: 'category.slug.format')]
     private string $slug = '';
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]

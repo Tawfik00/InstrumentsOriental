@@ -1,0 +1,14 @@
+confirmation:
+    subject: "تأكيد طلبك رقم \u2068{reference}\u2069"
+    title: "الطلب رقم \u2068{reference}\u2069"
+    greeting: "مرحبًا \u2068{name}\u2069،"
+    accepted: "تم قبول دفعتك. شكرًا على طلبك!"
+    table:
+        item: "المنتج"
+        unit_price: "سعر الوحدة"
+        quantity: "الكمية"
+        subtotal: "المجموع الفرعي"
+    total: "المجموع:"
+    track: "تتبّع طلبي"
+    track_text: "تتبّع طلبي:"
+    demo: "متجر تجريبي — لم تتم أي عملية دفع حقيقية."

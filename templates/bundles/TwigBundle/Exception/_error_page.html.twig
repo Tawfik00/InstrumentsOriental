@@ -1,0 +1,31 @@
+{#
+    Gabarit commun des pages d'erreur : autonome (aucun appel à la base de données ni composant Live,
+    donc utilisable même si la base est indisponible). Variables : `kind` (clé de traduction), `status_code`.
+    La locale est celle de la requête (préfixe d'URL reconnu), `fr` sinon (ADR 0007).
+#}
+{% set locale = app.request.locale|default('fr') %}
+<!DOCTYPE html>
+<html lang="{{ locale }}" dir="{{ locale_direction(locale) }}">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{{ ('error.'~kind~'.title')|trans }} · {{ 'brand.name'|trans }}</title>
+        <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="container site-header__inner">
+                <a class="brand" href="{{ path('app_home') }}">{{ 'brand.first'|trans }} <span>{{ 'brand.second'|trans }}</span></a>
+            </div>
+        </header>
+
+        <main class="container">
+            <section class="hero">
+                <p class="muted">{{ 'error.code'|trans({code: status_code}) }}</p>
+                <h1>{{ ('error.'~kind~'.title')|trans }}</h1>
+                <p>{{ ('error.'~kind~'.text')|trans }}</p>
+                <a class="button" href="{{ path('app_home') }}">{{ 'error.home'|trans }}</a>
+            </section>
+        </main>
+    </body>
+</html>

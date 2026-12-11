@@ -1,0 +1,39 @@
+register:
+    first_name:
+        blank: "Please enter your first name."
+        too_long: "The first name cannot exceed {{ limit }} characters."
+    last_name:
+        blank: "Please enter your last name."
+        too_long: "The last name cannot exceed {{ limit }} characters."
+    name:
+        pattern: "This field may only contain letters, spaces, hyphens, apostrophes and periods."
+    email:
+        blank: "Please enter your e-mail address."
+        invalid: "This e-mail address is not valid."
+        too_long: "The e-mail address cannot exceed {{ limit }} characters."
+    password:
+        blank: "Please enter a password."
+        too_short: "The password must contain at least {{ limit }} characters."
+        weak: "This password is too predictable: mix upper and lower case letters, digits and symbols, or make it longer."
+    error:
+        email_unavailable: "An account cannot be created with this e-mail address."
+    form:
+        password:
+            mismatch: "The two passwords do not match."
+
+user:
+    email:
+        taken: "This e-mail address is already in use."
+
+category:
+    name:
+        taken: "This category name already exists."
+    slug:
+        taken: "This slug already exists."
+        format: "The slug may only contain lower case letters, digits and hyphens."
+
+product:
+    image:
+        too_wide: "The image is too wide ({{ width }} px): {{ max_width }} px maximum."
+        too_tall: "The image is too tall ({{ height }} px): {{ max_height }} px maximum."
+        corrupted: "The image file is corrupted or unreadable."
